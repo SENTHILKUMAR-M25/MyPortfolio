@@ -20,8 +20,8 @@ app.set("trust proxy", 1);
    MIDDLEWARE
 ========================= */
 
-// Security headers
-app.use(helmet());
+// Security headers – CORP is set manually on /uploads to avoid Express 5 static middleware conflicts
+app.use(helmet({ crossOriginResourcePolicy: false }));
 
 // JSON parser
 app.use(express.json());
@@ -48,8 +48,12 @@ app.use(
   })
 );
 
-// Static uploads folder
-app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+// Static uploads folder – set CORP header so frontend can load images cross-origin
+app.use("/uploads", express.static(path.join(__dirname, "uploads"), {
+  setHeaders: (res) => {
+    res.set("Cross-Origin-Resource-Policy", "cross-origin");
+  }
+}));
 
 /* =========================
    ROUTES

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Linkedin, Github, Mail, Instagram, ArrowUp, Code2, Heart } from "lucide-react";
+import { Linkedin, Github, Mail, ArrowUp, Code2, Heart } from "lucide-react";
 import { Link } from "react-router-dom";
 import logo from "../assets/logo1.png";
 
@@ -12,11 +12,11 @@ const navLinks = [
   { label: "Hire Me",  path: "/hireme"  },
 ];
 
-const socials = [
-  { icon: Github,   href: "https://github.com/SENTHILKUMAR-M25",                      label: "GitHub",   color: "#fff"     },
-  { icon: Linkedin, href: "https://www.linkedin.com/in/senthil-kumar-m-04048a2b0/",   label: "LinkedIn", color: "#0077b5"  },
-  { icon: Mail,     href: "mailto:senthilkumar393946@mail.com",                         label: "Email",    color: "#531F8F"  },
-];
+  const socials = [
+    { icon: Github,   href: "https://github.com/SENTHILKUMAR-M25",                      label: "GitHub",   color: "#a78bfa" },
+    { icon: Linkedin, href: "https://www.linkedin.com/in/senthil-kumar-m-04048a2b0/",   label: "LinkedIn", color: "#8b5cf6" },
+    { icon: Mail,     href: "mailto:senthilkumar393946@mail.com",                         label: "Email",    color: "#531F8F" },
+  ];
 
 export default function Footer() {
   const [time, setTime] = useState(new Date().toLocaleTimeString());
@@ -32,12 +32,12 @@ export default function Footer() {
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
 
   return (
-    <footer className="relative w-full bg-[#030712] border-t border-white/[0.05] pt-16 pb-8 px-6 overflow-hidden">
+    <footer className="relative w-full pt-16 pb-8 px-6 overflow-hidden" style={{ background: "#030308", borderTop: "1px solid rgba(255,255,255,0.05)" }}>
       {/* Grid bg */}
       <div className="absolute inset-0 grid-overlay opacity-20 pointer-events-none" />
 
       {/* Glow */}
-      <div className="absolute bottom-0 right-0 w-[500px] h-[400px] bg-red-600/4 rounded-full blur-[140px] translate-x-1/4 translate-y-1/4 pointer-events-none" />
+      <div className="absolute bottom-0 right-0 w-[500px] h-[400px] rounded-full blur-[140px] translate-x-1/4 translate-y-1/4 pointer-events-none" style={{ background: "rgba(83,31,143,0.06)" }} />
 
       <div className="relative z-10 max-w-7xl mx-auto">
 
@@ -48,7 +48,7 @@ export default function Footer() {
           <div className="md:col-span-5 space-y-6">
             <Link to="/" className="flex items-center gap-3 group w-fit">
               <div className="relative">
-                <div className="absolute inset-0 bg-red-600/25 rounded-xl blur-md group-hover:bg-red-600/40 transition-all duration-300" />
+                <div className="absolute inset-0 rounded-xl blur-md group-hover:opacity-60 transition-all duration-300" style={{ background: "rgba(83,31,143,0.25)" }} />
                 <img src={logo} alt="SK" className="relative h-9 w-auto object-contain" />
               </div>
               <div>
@@ -69,14 +69,14 @@ export default function Footer() {
             {/* Live status */}
             <div className="flex flex-wrap gap-4">
               <div className="flex flex-col gap-0.5">
-                <span className="text-[9px] font-mono text-red-500 uppercase tracking-[0.3em] font-black">
+                <span className="text-[9px] font-mono uppercase tracking-[0.3em] font-black" style={{ color: "#8b5cf6" }}>
                   System_Clock
                 </span>
                 <span className="text-white font-mono text-sm font-bold">{time}</span>
               </div>
               <div className="w-px h-10 bg-white/10" />
               <div className="flex flex-col gap-0.5">
-                <span className="text-[9px] font-mono text-red-500 uppercase tracking-[0.3em] font-black">
+                <span className="text-[9px] font-mono uppercase tracking-[0.3em] font-black" style={{ color: "#8b5cf6" }}>
                   Status
                 </span>
                 <div className="flex items-center gap-1.5">
@@ -105,7 +105,7 @@ export default function Footer() {
 
           {/* Quick links */}
           <div className="md:col-span-3 space-y-5">
-            <h4 className="text-[10px] font-mono text-zinc-600 uppercase tracking-[0.5em] font-black border-l-2 border-red-600 pl-3">
+            <h4 className="text-[10px] font-mono text-zinc-600 uppercase tracking-[0.5em] font-black pl-3" style={{ borderLeft: "2px solid #531F8F" }}>
               Navigation
             </h4>
             <ul className="space-y-3">
@@ -127,7 +127,7 @@ export default function Footer() {
 
           {/* Contact quick */}
           <div className="md:col-span-4 space-y-5">
-            <h4 className="text-[10px] font-mono text-zinc-600 uppercase tracking-[0.5em] font-black border-l-2 border-red-600 pl-3">
+            <h4 className="text-[10px] font-mono text-zinc-600 uppercase tracking-[0.5em] font-black pl-3" style={{ borderLeft: "2px solid #531F8F" }}>
               Get In Touch
             </h4>
             <div className="space-y-3">
@@ -135,7 +135,7 @@ export default function Footer() {
                 href="mailto:senthilkumar393946@mail.com"
                 className="flex items-center gap-3 group"
               >
-                <Mail size={14} className="text-red-500 shrink-0" />
+                <Mail size={14} style={{ color: "#8b5cf6" }} className="shrink-0" />
                 <span className="text-zinc-400 hover:text-white text-xs transition-colors group-hover:text-white">
                   senthilkumar393946@mail.com
                 </span>
@@ -144,7 +144,7 @@ export default function Footer() {
                 href="tel:+918925393946"
                 className="flex items-center gap-3 group"
               >
-                <Code2 size={14} className="text-red-500 shrink-0" />
+                <Code2 size={14} style={{ color: "#8b5cf6" }} className="shrink-0" />
                 <span className="text-zinc-400 hover:text-white text-xs transition-colors group-hover:text-white">
                   +91 8925393946
                 </span>
@@ -154,7 +154,11 @@ export default function Footer() {
             {/* Hire now CTA */}
             <Link
               to="/hireme"
-              className="inline-flex items-center gap-2 mt-2 px-5 py-3 rounded-xl bg-gradient-to-r from-red-600 to-red-500 text-white font-bold text-xs hover:from-red-500 hover:to-rose-500 hover:shadow-[0_0_24px_rgba(220,38,38,0.35)] transition-all duration-300"
+              className="inline-flex items-center gap-2 mt-2 px-5 py-3 rounded-xl text-white font-bold text-xs transition-all duration-300"
+              style={{
+                background: "linear-gradient(135deg, #531F8F, #6a2fb8)",
+                boxShadow: "0 0 20px rgba(83,31,143,0.3)",
+              }}
             >
               <Heart size={12} />
               Hire Me
@@ -183,7 +187,11 @@ export default function Footer() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.8, y: 10 }}
             onClick={scrollToTop}
-            className="fixed bottom-8 right-8 z-50 w-12 h-12 rounded-xl bg-gradient-to-r from-red-600 to-red-500 flex items-center justify-center text-white shadow-[0_0_20px_rgba(220,38,38,0.4)] hover:shadow-[0_0_35px_rgba(220,38,38,0.6)] hover:scale-110 transition-all duration-300"
+            className="fixed bottom-8 right-8 z-50 w-12 h-12 rounded-xl flex items-center justify-center text-white transition-all duration-300"
+            style={{
+              background: "linear-gradient(135deg, #531F8F, #6a2fb8)",
+              boxShadow: "0 0 20px rgba(83,31,143,0.4)",
+            }}
             aria-label="Back to top"
           >
             <ArrowUp size={18} />

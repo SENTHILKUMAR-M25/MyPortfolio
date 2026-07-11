@@ -50,11 +50,10 @@ function InputField({ label, type = "text", value, onChange, placeholder, rows }
       <label className="block text-[11px] font-bold uppercase tracking-widest text-zinc-500 mb-2 font-mono">
         {label}
       </label>
-      <div className={`relative rounded-xl overflow-hidden transition-all duration-300 ${focused ? "ring-1 ring-red-600/50 shadow-[0_0_20px_rgba(220,38,38,0.12)]" : ""}`}>
-        {/* Animated border */}
+      <div className={`relative rounded-xl overflow-hidden transition-all duration-300 ${focused ? "ring-1 ring-purple-600/50 shadow-[0_0_20px_rgba(83,31,143,0.12)]" : ""}`}>
         <div
           className={`absolute inset-0 rounded-xl border transition-colors duration-300 pointer-events-none ${
-            focused ? "border-red-600/60" : "border-white/[0.07]"
+            focused ? "border-purple-600/60" : "border-white/[0.07]"
           }`}
         />
         <Tag
@@ -112,13 +111,13 @@ export default function ContactSection() {
     <>
       <Toast toast={toast} setToast={setToast} />
 
-      <section className="relative bg-[#030712] py-28 px-6 overflow-hidden">
+      <section className="relative py-28 px-6 overflow-hidden" style={{ background: "#030308" }}>
         {/* Grid bg */}
         <div className="absolute inset-0 grid-overlay opacity-30 pointer-events-none" />
 
         {/* Glows */}
-        <div className="absolute top-1/4 -left-20 h-[600px] w-[600px] rounded-full bg-red-600/7 blur-[150px] pointer-events-none" />
-        <div className="absolute bottom-1/4 -right-20 h-[500px] w-[500px] rounded-full bg-violet-600/4 blur-[130px] pointer-events-none" />
+        <div className="absolute top-1/4 -left-20 h-[600px] w-[600px] rounded-full blur-[150px] pointer-events-none" style={{ background: "rgba(83,31,143,0.08)" }} />
+        <div className="absolute bottom-1/4 -right-20 h-[500px] w-[500px] rounded-full blur-[130px] pointer-events-none" style={{ background: "rgba(139,92,246,0.06)" }} />
 
         <div className="relative z-10 mx-auto max-w-7xl">
 
@@ -134,7 +133,7 @@ export default function ContactSection() {
             <h2 className="section-title text-6xl md:text-8xl text-white">
               Let's <span className="gradient-text">Connect</span>
             </h2>
-            <div className="h-px w-24 bg-gradient-to-r from-transparent via-red-600 to-transparent mx-auto mt-4" />
+            <div className="h-px w-24 mx-auto mt-4" style={{ background: "linear-gradient(to right, transparent, #531F8F, transparent)" }} />
             <p className="mt-5 text-zinc-500 text-base max-w-md mx-auto">
               Have a project in mind? Let's build something extraordinary together.
             </p>
@@ -156,7 +155,8 @@ export default function ContactSection() {
                   LET'S BUILD <br />
                   <span className="gradient-text">THE FUTURE.</span>
                 </h3>
-                <p className="text-zinc-500 text-sm leading-relaxed border-l-2 border-red-600/40 pl-4 max-w-sm">
+                <p className="text-zinc-500 text-sm leading-relaxed pl-4 max-w-sm"
+                  style={{ borderLeft: "2px solid rgba(83,31,143,0.4)" }}>
                   High-performance digital solutions focused on speed, precision, and impact. Available for freelance and full-time opportunities.
                 </p>
               </div>
@@ -216,7 +216,8 @@ export default function ContactSection() {
               transition={{ duration: 0.7 }}
               className="relative group"
             >
-              <div className="absolute -inset-0.5 rounded-3xl bg-gradient-to-tr from-red-600/40 to-violet-600/20 opacity-0 group-hover:opacity-100 blur transition-all duration-700" />
+              <div className="absolute -inset-0.5 rounded-3xl opacity-0 group-hover:opacity-100 blur transition-all duration-700"
+                style={{ background: "linear-gradient(135deg, rgba(83,31,143,0.4), rgba(139,92,246,0.2))" }} />
 
               <div className="relative glass rounded-3xl p-8 md:p-10">
 
@@ -284,9 +285,10 @@ export default function ContactSection() {
                         whileTap={!isSubmitting ? { scale: 0.98 } : {}}
                         className={`w-full flex items-center justify-center gap-2.5 py-4 rounded-xl font-bold text-sm tracking-wide transition-all duration-300 ${
                           isSubmitting
-                            ? "bg-zinc-800 cursor-not-allowed text-zinc-500"
-                            : "bg-gradient-to-r from-red-600 to-red-500 text-white hover:from-red-500 hover:to-rose-500 hover:shadow-[0_0_30px_rgba(220,38,38,0.4)]"
-                        }`}
+                          ? "bg-zinc-800 cursor-not-allowed text-zinc-500"
+                          : "text-white hover:shadow-[0_0_30px_rgba(83,31,143,0.4)]"
+                      }`}
+                      style={isSubmitting ? {} : { background: "linear-gradient(135deg, #531F8F, #6a2fb8)" }}
                       >
                         {isSubmitting ? (
                           <>

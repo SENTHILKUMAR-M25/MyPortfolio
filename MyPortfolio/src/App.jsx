@@ -8,7 +8,7 @@ import About from "./Components/About";
 import DesignSkills from "./Components/Skill";
 import ExperienceEducation from "./Components/Education";
 import ContactForm from "./Components/ContactForm";
-import ProjectCards from "./Components/Project/ProjectCard";
+import ProjectListing from "./Components/Project/ProjectListing";
 import ProjectDetail from "./Components/Project/ProjectDetails";
 import HireMe from "./Components/HireMe";
 
@@ -46,7 +46,7 @@ const AppRoutes = () => (
     <Route path="/skill" element={<DesignSkills />} />
     <Route path="/educat" element={<ExperienceEducation />} />
     <Route path="/contact" element={<ContactForm />} />
-    <Route path="/project" element={<ProjectCards />} />
+    <Route path="/project" element={<ProjectListing />} />
     <Route path="/hireme" element={<HireMe />} />
     <Route path="/projects/:id" element={<ProjectDetail />} />
     <Route path="/login" element={<AdminLogin />} />

@@ -11,14 +11,24 @@ import localProjects from "./Projectdata";
 
 /* ── Constants ────────────────────────────────────────────────────────── */
 const BASE_URL = import.meta.env.VITE_API_URL || "https://portfolio-036e.onrender.com";
-
 /* ── Helpers ──────────────────────────────────────────────────────────── */
-function getImageUrl(img) {
+function resolveImage(img) {
   if (!img) return null;
-  if (typeof img === "string" && (img.startsWith("http") || img.startsWith("/uploads"))) {
-    return img.startsWith("http") ? img : `${BASE_URL}${img}`;
-  }
+  if (typeof img === "object" && img?.default) img = img.default;
+  if (typeof img === "object" && img?.src) img = img.src;
+  if (typeof img !== "string") return null;
+
+  if (img.startsWith("http")) return img;
+  if (img.startsWith("/uploads")) return img;
   return img;
+}
+
+function getImageUrl(img) {
+  return resolveImage(img);
+}
+
+function hasValidImages(projects) {
+  return Array.isArray(projects) && projects.some(p => p.image);
 }
 
 function getTechTags(project) {
@@ -621,7 +631,10 @@ export default function ProjectsSection() {
   useEffect(() => {
     axios
       .get(`${BASE_URL}/api/projects`)
-      .then((res) => setProjects(res.data?.length ? res.data : localProjects))
+      .then((res) => {
+        const apiData = res.data;
+        setProjects(apiData?.length && hasValidImages(apiData) ? apiData : localProjects);
+      })
       .catch(() => setProjects(localProjects))
       .finally(() => setLoading(false));
   }, []);

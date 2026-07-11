@@ -37,12 +37,12 @@ export default function LoadingScreen({ onComplete }) {
           {/* Grid bg */}
           <div className="absolute inset-0 grid-overlay opacity-30 pointer-events-none" />
 
-          {/* Red ambient glow */}
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-red-600/10 rounded-full blur-[150px] pointer-events-none" />
+          {/* Purple ambient glow */}
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full blur-[150px] pointer-events-none" style={{ background: "rgba(83,31,143,0.12)" }} />
 
           {/* Outer spinning ring */}
-          <div className="absolute w-64 h-64 rounded-full border border-red-600/20 spin-slow" />
-          <div className="absolute w-48 h-48 rounded-full border border-red-600/10 spin-reverse" />
+          <div className="absolute w-64 h-64 rounded-full spin-slow" style={{ border: "1px solid rgba(83,31,143,0.2)" }} />
+          <div className="absolute w-48 h-48 rounded-full spin-reverse" style={{ border: "1px solid rgba(83,31,143,0.1)" }} />
 
           {/* Center logo area */}
           <div className="relative flex flex-col items-center gap-8">
@@ -81,12 +81,14 @@ export default function LoadingScreen({ onComplete }) {
             <div className="w-64">
               <div className="h-[1px] w-full bg-zinc-800 rounded-full overflow-hidden">
                 <motion.div
-                  className="h-full bg-gradient-to-r from-red-700 via-red-500 to-red-400 rounded-full relative"
-                  style={{ width: `${Math.min(progress, 100)}%` }}
+                  className="h-full rounded-full relative"
+                  style={{
+                    background: "linear-gradient(to right, rgba(83,31,143,0.8), rgba(139,92,246,0.6))",
+                    width: `${Math.min(progress, 100)}%`,
+                  }}
                   transition={{ ease: "easeOut" }}
                 >
-                  {/* Spark at end */}
-                  <div className="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 bg-red-400 rounded-full blur-sm" />
+                  <div className="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 rounded-full blur-sm" style={{ background: "#8b5cf6" }} />
                 </motion.div>
               </div>
 
@@ -108,7 +110,8 @@ export default function LoadingScreen({ onComplete }) {
                   key={i}
                   animate={{ opacity: [0.2, 1, 0.2] }}
                   transition={{ duration: 1.2, repeat: Infinity, delay: i * 0.2 }}
-                  className="w-1.5 h-1.5 rounded-full bg-red-600"
+                  className="w-1.5 h-1.5 rounded-full"
+                  style={{ background: "#531F8F" }}
                 />
               ))}
             </div>

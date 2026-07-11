@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import toast from "react-hot-toast";
-import { Github, ExternalLink, Pencil, Trash2, Plus, X, Upload, Briefcase } from "lucide-react";
+import { Github, ExternalLink, Pencil, Trash2, Plus, X, Upload, Briefcase, Code2 } from "lucide-react";
 
 const BASE = import.meta.env.VITE_API_URL || "https://portfolio-036e.onrender.com";
 
@@ -54,6 +54,26 @@ const EMPTY_FORM = {
   visualization:"",uiHighlights:"",businessLogicSimulation:"",
   targetUsers:"",futureEnhancements:"",liveDemo:"",github:""
 };
+
+function ProjectImage({ src, alt }) {
+  const [error, setError] = useState(false);
+  if (error) {
+    return (
+      <div className="w-full h-full flex items-center justify-center" style={{ background: "rgba(124,58,237,0.06)" }}>
+        <Code2 size={36} style={{ color: "rgba(124,58,237,0.25)" }} />
+      </div>
+    );
+  }
+  return (
+    <img
+      src={src}
+      alt={alt}
+      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+      style={{ filter: "brightness(0.8)" }}
+      onError={() => setError(true)}
+    />
+  );
+}
 
 export default function Projects() {
   const [projects,   setProjects]   = useState([]);
@@ -119,7 +139,7 @@ export default function Projects() {
       futureEnhancements: (p.futureEnhancements||[]).join(","),
       liveDemo: p.liveDemo||"", github: p.github||"",
     });
-    setPreview(p.image ? `${BASE}${p.image}` : null);
+    setPreview(p.image ? p.image : null);
     setEditId(p.id); setOpen(true);
   };
 
@@ -163,12 +183,13 @@ export default function Projects() {
 
             {/* Image */}
             <div className="relative h-44 overflow-hidden">
-              <img
-                src={p.image ? `${BASE}${p.image}` : "/no-image.png"}
-                alt={p.title}
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                style={{ filter: "brightness(0.8)" }}
-              />
+              {p.image ? (
+                <ProjectImage src={p.image} alt={p.title} />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center" style={{ background: "rgba(124,58,237,0.06)" }}>
+                  <Code2 size={36} style={{ color: "rgba(124,58,237,0.25)" }} />
+                </div>
+              )}
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
 
               {/* Quick links */}

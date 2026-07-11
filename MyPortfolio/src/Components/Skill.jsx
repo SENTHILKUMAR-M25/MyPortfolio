@@ -123,13 +123,13 @@ export default function FrontendSkills() {
   const currentSkills = categories[activeTab];
 
   return (
-    <section className="relative bg-[#030712] py-24 md:py-32 overflow-hidden">
+    <section className="relative py-24 md:py-32 overflow-hidden" style={{ background: "#030308" }}>
       {/* Grid bg */}
       <div className="absolute inset-0 grid-overlay opacity-20 pointer-events-none" />
 
       {/* Glows */}
-      <div className="absolute top-1/2 right-0 w-125 h-125 bg-red-600/5 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-100 h-100 bg-violet-600/5 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute top-1/2 right-0 w-125 h-125 rounded-full blur-[140px] pointer-events-none" style={{ background: "rgba(83,31,143,0.08)" }} />
+      <div className="absolute bottom-0 left-0 w-100 h-100 rounded-full blur-[120px] pointer-events-none" style={{ background: "rgba(139,92,246,0.06)" }} />
 
       <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
 
@@ -142,14 +142,15 @@ export default function FrontendSkills() {
           className="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6"
         >
           <div>
-            <span className="section-eyebrow block mb-3">My Arsenal</span>
+            <span className="section-eyebrow block mb-3" style={{ color: "#8b5cf6" }}>My Arsenal</span>
             <h2 className="section-title text-5xl md:text-7xl text-white">
               Tech <span className="gradient-text">Stack</span>
             </h2>
-            <div className="h-px w-20 bg-linear-to-r from-red-600 to-transparent mt-4" />
+            <div className="h-px w-20 mt-4" style={{ background: "linear-gradient(to right, #531F8F, transparent)" }} />
           </div>
 
-          <p className="max-w-xs text-sm text-zinc-500 leading-relaxed border-l-2 border-red-600/30 pl-4">
+          <p className="max-w-xs text-sm text-zinc-500 leading-relaxed pl-4"
+            style={{ borderLeft: "2px solid rgba(83,31,143,0.3)" }}>
             Engineered for speed. Developed for impact. A high-performance stack for modern web.
           </p>
         </motion.div>
@@ -169,7 +170,8 @@ export default function FrontendSkills() {
               {activeTab === tab && (
                 <motion.div
                   layoutId="skill-tab-bg"
-                  className="absolute inset-0 rounded-xl bg-gradient-to-r from-red-600/80 to-red-500/80 shadow-[0_0_20px_rgba(220,38,38,0.25)]"
+                  className="absolute inset-0 rounded-xl shadow-[0_0_20px_rgba(83,31,143,0.25)]"
+                  style={{ background: "linear-gradient(to right, rgba(83,31,143,0.8), rgba(106,47,184,0.8))" }}
                   transition={{ type: "spring", stiffness: 350, damping: 30 }}
                 />
               )}

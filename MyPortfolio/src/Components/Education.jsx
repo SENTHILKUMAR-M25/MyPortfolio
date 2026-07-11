@@ -112,7 +112,7 @@ export default function EnhancedCV() {
   const [activeTab, setActiveTab] = useState("experience");
 
   return (
-    <section className="relative py-24 md:py-32 bg-[#050508] overflow-hidden">
+    <section className="relative py-24 md:py-32 overflow-hidden" style={{ background: "#030308" }}>
       {/* Background Glows */}
       <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-purple-600/8 blur-[150px] rounded-full pointer-events-none" />
       <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-violet-600/8 blur-[120px] rounded-full pointer-events-none" />

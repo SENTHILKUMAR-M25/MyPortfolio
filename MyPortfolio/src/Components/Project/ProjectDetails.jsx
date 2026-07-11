@@ -36,13 +36,18 @@ const safeArray = (data) => {
   return Array.isArray(data) ? data : typeof data === "string" ? data.split(",") : [];
 };
 
-const getImageUrl = (img) => {
+const resolveImage = (img) => {
   if (!img) return null;
-  if (typeof img === "string" && (img.startsWith("http") || img.startsWith("/uploads"))) {
-    return img.startsWith("http") ? img : `${BASE_URL}${img}`;
-  }
+  if (typeof img === "object" && img?.default) img = img.default;
+  if (typeof img === "object" && img?.src) img = img.src;
+  if (typeof img !== "string") return null;
+
+  if (img.startsWith("http")) return img;
+  if (img.startsWith("/uploads")) return img;
   return img;
 };
+
+const getImageUrl = (img) => resolveImage(img);
 
 /* ── Framer Motion Variants ──────────────────────────────────────────── */
 const fadeInUp = {
@@ -120,11 +125,12 @@ function SectionHeader({ icon: Icon, label, title, description, color = "#531F8F
 /* ── Hero Section ─────────────────────────────────────────────────────── */
 function HeroSection({ project }) {
   const imgUrl = getImageUrl(project.image);
+  const [imgFailed, setImgFailed] = useState(false);
 
   return (
     <section className="relative min-h-[85vh] md:min-h-[90vh] flex items-end overflow-hidden">
       {/* Background Image */}
-      {imgUrl && (
+      {imgUrl && !imgFailed && (
         <motion.div
           initial={{ scale: 1.2, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
@@ -135,9 +141,17 @@ function HeroSection({ project }) {
             src={imgUrl}
             alt={project.title}
             className="w-full h-full object-cover"
-            onError={(e) => { e.target.style.display = "none"; }}
+            onError={() => setImgFailed(true)}
           />
         </motion.div>
+      )}
+
+      {/* Fallback gradient background when no image or image failed */}
+      {(!imgUrl || imgFailed) && (
+        <div
+          className="absolute inset-0"
+          style={{ background: "radial-gradient(ellipse at 30% 50%, rgba(83,31,143,0.15), #030308 70%)" }}
+        />
       )}
 
       {/* Dark gradient layers */}
@@ -965,7 +979,13 @@ export default function ProjectDetail() {
     const fetchProject = async () => {
       try {
         const res = await axios.get(`${BASE_URL}/api/projects/${id}`);
-        setProject(res.data);
+        const apiProject = res.data;
+        if (apiProject && apiProject.image) {
+          setProject(apiProject);
+        } else {
+          const local = projects.find((p) => p.id === id);
+          if (local) setProject(local);
+        }
       } catch {
         const local = projects.find((p) => p.id === id);
         if (local) setProject(local);
