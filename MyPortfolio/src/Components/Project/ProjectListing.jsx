@@ -1,6 +1,6 @@
 import { useEffect, useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import {
   Search, ExternalLink, Github, ArrowUpRight, Layers,
@@ -165,7 +165,7 @@ export default function ProjectListing() {
             <div className="h-px flex-1 max-w-[120px]"
               style={{ background: "linear-gradient(90deg, rgba(83,31,143,0.3), transparent)" }} />
           </div>
-
+            <div className="flex justify-between items-center" >
           <h2 className="text-3xl md:text-5xl lg:text-6xl font-black leading-none tracking-tighter text-white mb-3">
             Project{" "}
             <span className="italic"
@@ -179,6 +179,20 @@ export default function ProjectListing() {
               Collection
             </span>
           </h2>
+           <motion.button
+              whileHover={{ scale: 1.04 }}
+              whileTap={{ scale: 0.96 }}
+              className="flex items-center  px-3 py-3 rounded-lg text-[13px] font-bold uppercase  transition-all"
+              style={{
+                background: "linear-gradient(135deg, #531F8F, #7c3aed)",
+                color: "#fff",
+              }}
+            >
+              <Link to="/admin">
+              +AddProject
+              </Link>
+            </motion.button>
+          </div>
           <p className="text-zinc-500 text-sm md:text-base max-w-lg leading-relaxed mb-10">
             Browse my complete portfolio — search by keyword, filter by category or technology, and sort to find exactly what you need.
           </p>
