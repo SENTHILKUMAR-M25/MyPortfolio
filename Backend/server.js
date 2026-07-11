@@ -34,7 +34,6 @@ app.use(
 
       const allowed = [
         "http://localhost:5173",
-        "http://localhost:5174",
         "https://my-portfolio-qpnl.vercel.app"
       ];
 
