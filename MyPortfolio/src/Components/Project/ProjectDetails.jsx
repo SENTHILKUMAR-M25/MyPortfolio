@@ -24,6 +24,7 @@ import {
   CheckCircle2,
   Lightbulb,
   ArrowUpRight,
+  ImageIcon,
 } from "lucide-react";
 import projects from "./Projectdata";
 
@@ -36,18 +37,21 @@ const safeArray = (data) => {
   return Array.isArray(data) ? data : typeof data === "string" ? data.split(",") : [];
 };
 
-const resolveImage = (img) => {
-  if (!img) return null;
-  if (typeof img === "object" && img?.default) img = img.default;
-  if (typeof img === "object" && img?.src) img = img.src;
-  if (typeof img !== "string") return null;
-
-  if (img.startsWith("http")) return img;
-  if (img.startsWith("/uploads")) return img;
-  return img;
+const getProjectThumbnail = (project) => {
+  if (!project) return null;
+  if (project.thumbnail?.url) return project.thumbnail.url;
+  if (project.image) {
+    const img = project.image;
+    if (typeof img === "object" && img?.default) return img.default;
+    if (typeof img === "object" && img?.src) return img.src;
+    if (typeof img === "string") {
+      if (img.startsWith("http")) return img;
+      if (img.startsWith("/uploads")) return img;
+      return img;
+    }
+  }
+  return null;
 };
-
-const getImageUrl = (img) => resolveImage(img);
 
 /* ── Framer Motion Variants ──────────────────────────────────────────── */
 const fadeInUp = {
@@ -124,7 +128,7 @@ function SectionHeader({ icon: Icon, label, title, description, color = "#531F8F
 
 /* ── Hero Section ─────────────────────────────────────────────────────── */
 function HeroSection({ project }) {
-  const imgUrl = getImageUrl(project.image);
+  const imgUrl = getProjectThumbnail(project);
   const [imgFailed, setImgFailed] = useState(false);
 
   return (
@@ -141,6 +145,7 @@ function HeroSection({ project }) {
             src={imgUrl}
             alt={project.title}
             className="w-full h-full object-cover"
+            loading="lazy"
             onError={() => setImgFailed(true)}
           />
         </motion.div>
@@ -149,9 +154,11 @@ function HeroSection({ project }) {
       {/* Fallback gradient background when no image or image failed */}
       {(!imgUrl || imgFailed) && (
         <div
-          className="absolute inset-0"
+          className="absolute inset-0 flex items-center justify-center"
           style={{ background: "radial-gradient(ellipse at 30% 50%, rgba(83,31,143,0.15), #030308 70%)" }}
-        />
+        >
+          <ImageIcon size={64} style={{ color: "rgba(83,31,143,0.2)" }} />
+        </div>
       )}
 
       {/* Dark gradient layers */}
@@ -967,7 +974,7 @@ function Sidebar({ project }) {
 
 /* ── Main Component ───────────────────────────────────────────────────── */
 export default function ProjectDetail() {
-  const { id } = useParams();
+  const { slug } = useParams();
   const [project, setProject] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -978,23 +985,23 @@ export default function ProjectDetail() {
   useEffect(() => {
     const fetchProject = async () => {
       try {
-        const res = await axios.get(`${BASE_URL}/api/projects/${id}`);
+        const res = await axios.get(`${BASE_URL}/api/projects/${slug}`);
         const apiProject = res.data;
-        if (apiProject && apiProject.image) {
+        if (apiProject && (apiProject.thumbnail?.url || apiProject.image)) {
           setProject(apiProject);
         } else {
-          const local = projects.find((p) => p.id === id);
+          const local = projects.find((p) => (p.slug || p._id) === slug);
           if (local) setProject(local);
         }
       } catch {
-        const local = projects.find((p) => p.id === id);
+        const local = projects.find((p) => (p.slug || p._id) === slug);
         if (local) setProject(local);
       } finally {
         setLoading(false);
       }
     };
     fetchProject();
-  }, [id]);
+  }, [slug]);
 
   if (loading) {
     return (

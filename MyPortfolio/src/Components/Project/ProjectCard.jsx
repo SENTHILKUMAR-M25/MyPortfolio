@@ -4,31 +4,31 @@ import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowUpRight, ExternalLink, Github,
   Code2, Globe, Layers, Sparkles,
-  ChevronRight, Eye,
+  ChevronRight, Eye, ImageIcon,
 } from "lucide-react";
 import axios from "axios";
 import localProjects from "./Projectdata";
 
-/* ── Constants ────────────────────────────────────────────────────────── */
 const BASE_URL = import.meta.env.VITE_API_URL || "https://portfolio-036e.onrender.com";
-/* ── Helpers ──────────────────────────────────────────────────────────── */
-function resolveImage(img) {
-  if (!img) return null;
-  if (typeof img === "object" && img?.default) img = img.default;
-  if (typeof img === "object" && img?.src) img = img.src;
-  if (typeof img !== "string") return null;
 
-  if (img.startsWith("http")) return img;
-  if (img.startsWith("/uploads")) return img;
-  return img;
-}
-
-function getImageUrl(img) {
-  return resolveImage(img);
+function getProjectThumbnail(project) {
+  if (!project) return null;
+  if (project.thumbnail?.url) return project.thumbnail.url;
+  if (project.image) {
+    const img = project.image;
+    if (typeof img === "object" && img?.default) return img.default;
+    if (typeof img === "object" && img?.src) return img.src;
+    if (typeof img === "string") {
+      if (img.startsWith("http")) return img;
+      if (img.startsWith("/uploads")) return img;
+      return img;
+    }
+  }
+  return null;
 }
 
 function hasValidImages(projects) {
-  return Array.isArray(projects) && projects.some(p => p.image);
+  return Array.isArray(projects) && projects.some(p => p.thumbnail?.url || p.image);
 }
 
 function getTechTags(project) {
@@ -40,7 +40,6 @@ function getShortCategory(cat = "") {
   return cat.split(/[/,(]/)[0].trim() || "Project";
 }
 
-/* ── Framer Motion Variants ──────────────────────────────────────────── */
 const cardReveal = {
   hidden: { opacity: 0, y: 80, rotateX: 8, scale: 0.94 },
   visible: (i) => ({
@@ -66,7 +65,6 @@ const fadeInUp = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } },
 };
 
-/* ── 3D Tilt Card ─────────────────────────────────────────────────────── */
 function TiltCard({ children, className = "", style = {} }) {
   const cardRef = useRef(null);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
@@ -92,10 +90,7 @@ function TiltCard({ children, className = "", style = {} }) {
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={handleMouseLeave}
       className={className}
-      style={{
-        perspective: "1200px",
-        ...style,
-      }}
+      style={{ perspective: "1200px", ...style }}
     >
       <motion.div
         animate={{
@@ -108,7 +103,6 @@ function TiltCard({ children, className = "", style = {} }) {
         className="relative w-full h-full"
       >
         {children}
-        {/* Gradient border glow */}
         <motion.div
           className="absolute inset-0 rounded-2xl pointer-events-none"
           animate={{ opacity: isHovered ? 1 : 0 }}
@@ -126,16 +120,55 @@ function TiltCard({ children, className = "", style = {} }) {
   );
 }
 
-/* ── Glass Project Card ────────────────────────────────────────────────── */
+function LazyImage({ src, alt, className, onLoad, onError, style }) {
+  const [loaded, setLoaded] = useState(false);
+  const [error, setError] = useState(false);
+  const imgRef = useRef(null);
+
+  useEffect(() => {
+    if (!src) return;
+    setLoaded(false);
+    setError(false);
+  }, [src]);
+
+  return (
+    <div className="relative w-full" style={{ aspectRatio: "16/9", ...style }}>
+      {!loaded && !error && (
+        <div className="absolute inset-0 flex items-center justify-center animate-pulse"
+          style={{ background: "rgba(255,255,255,0.03)" }}>
+          <div className="w-8 h-8 rounded-full"
+            style={{ border: "2px solid rgba(83,31,143,0.15)", borderTopColor: "#531F8F" }} />
+        </div>
+      )}
+      {src && !error ? (
+        <img
+          ref={imgRef}
+          src={src}
+          alt={alt}
+          loading="lazy"
+          className={`${className} ${loaded ? "opacity-100" : "opacity-0"}`}
+          style={{ ...style, transition: "opacity 0.3s ease-in-out" }}
+          onLoad={() => setLoaded(true)}
+          onError={() => setError(true)}
+        />
+      ) : null}
+      {error && (
+        <div className="absolute inset-0 flex items-center justify-center"
+          style={{ background: "radial-gradient(ellipse at center, rgba(83,31,143,0.08), #0d0d17)" }}>
+          <ImageIcon size={32} style={{ color: "rgba(83,31,143,0.2)" }} />
+        </div>
+      )}
+    </div>
+  );
+}
+
 function GlassCard({ project, index, onClick }) {
   const [hovered, setHovered] = useState(false);
-  const [imgError, setImgError] = useState(false);
   const tags = getTechTags(project);
-  const imgSrc = getImageUrl(project.image);
+  const imgSrc = getProjectThumbnail(project);
   const cat = getShortCategory(project.category);
   const cardRef = useRef(null);
 
-  // Parallax scroll effect per card
   const { scrollYProgress } = useScroll({
     target: cardRef,
     offset: ["start end", "end start"],
@@ -149,13 +182,7 @@ function GlassCard({ project, index, onClick }) {
   return (
     <motion.div
       ref={cardRef}
-      style={{
-        y: cardY,
-        rotateX: cardRotate,
-        scale: cardScale,
-        opacity: cardOpacity,
-        perspective: "1200px",
-      }}
+      style={{ y: cardY, rotateX: cardRotate, scale: cardScale, opacity: cardOpacity, perspective: "1200px" }}
       className="relative"
     >
       <TiltCard>
@@ -180,7 +207,6 @@ function GlassCard({ project, index, onClick }) {
             transformStyle: "preserve-3d",
           }}
         >
-          {/* ── Glass highlight ── */}
           <div
             className="absolute inset-0 pointer-events-none rounded-2xl"
             style={{
@@ -190,16 +216,13 @@ function GlassCard({ project, index, onClick }) {
             }}
           />
 
-          {/* ── Image container ── */}
-          <div className="relative overflow-hidden" style={{ height: 220 }}>
-            {imgSrc && !imgError ? (
-              <motion.img
+          <div className="relative overflow-hidden" style={{ aspectRatio: "16/9" }}>
+            {imgSrc ? (
+              <LazyImage
                 src={imgSrc}
                 alt={project.title}
                 className="w-full h-full object-cover"
-                animate={{ scale: hovered ? 1.1 : 1 }}
-                transition={{ duration: 0.7, ease: "easeOut" }}
-                onError={() => setImgError(true)}
+                style={{ objectFit: "cover" }}
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center"
@@ -208,7 +231,6 @@ function GlassCard({ project, index, onClick }) {
               </div>
             )}
 
-            {/* Gradient overlays */}
             <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0f] via-[#0a0a0f]/20 to-transparent opacity-80" />
             <div
               className="absolute inset-0 transition-opacity duration-500"
@@ -218,7 +240,6 @@ function GlassCard({ project, index, onClick }) {
               }}
             />
 
-            {/* Category badge */}
             <div className="absolute top-3.5 left-3.5 z-10">
               <span
                 className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[9px] font-bold uppercase tracking-widest"
@@ -234,7 +255,6 @@ function GlassCard({ project, index, onClick }) {
               </span>
             </div>
 
-            {/* Index */}
             <div className="absolute top-3.5 right-3.5 z-10">
               <span
                 className="text-[10px] font-mono font-black px-2 py-1 rounded-lg"
@@ -248,7 +268,6 @@ function GlassCard({ project, index, onClick }) {
               </span>
             </div>
 
-            {/* Hover overlay with actions */}
             <AnimatePresence>
               {hovered && (
                 <motion.div
@@ -297,10 +316,8 @@ function GlassCard({ project, index, onClick }) {
             </AnimatePresence>
           </div>
 
-          {/* ── Content ── */}
           <div className="flex flex-col flex-1 p-5 relative z-10"
             style={{ transform: "translateZ(20px)" }}>
-            {/* Title */}
             <h3
               className="text-base md:text-[17px] font-black leading-tight tracking-tight mb-2 transition-colors duration-300"
               style={{ color: hovered ? "#d8b4fe" : "#f4f4f5" }}
@@ -308,12 +325,10 @@ function GlassCard({ project, index, onClick }) {
               {project.title}
             </h3>
 
-            {/* Description */}
             <p className="text-zinc-500 text-[13px] leading-relaxed mb-4 line-clamp-2 flex-1">
               {project.shortDesc}
             </p>
 
-            {/* Tech badges */}
             {tags.length > 0 && (
               <div className="flex flex-wrap gap-1.5 mb-4">
                 {tags.map((tech, i) => (
@@ -332,7 +347,6 @@ function GlassCard({ project, index, onClick }) {
               </div>
             )}
 
-            {/* Action buttons row */}
             <div
               className="flex items-center gap-2 pt-3 flex-wrap"
               style={{ borderTop: "1px solid rgba(255,255,255,0.05)" }}
@@ -392,7 +406,6 @@ function GlassCard({ project, index, onClick }) {
             </div>
           </div>
 
-          {/* Bottom gradient accent */}
           <motion.div
             className="absolute bottom-0 left-0 h-[2px]"
             animate={{ width: hovered ? "100%" : "0%" }}
@@ -407,12 +420,10 @@ function GlassCard({ project, index, onClick }) {
   );
 }
 
-/* ── Featured Hero Card ────────────────────────────────────────────────── */
 function FeaturedCard({ project, onClick }) {
   const [hovered, setHovered] = useState(false);
-  const [imgError, setImgError] = useState(false);
   const tags = getTechTags(project);
-  const imgSrc = getImageUrl(project.image);
+  const imgSrc = getProjectThumbnail(project);
   const cat = getShortCategory(project.category);
 
   return (
@@ -442,16 +453,13 @@ function FeaturedCard({ project, onClick }) {
             transformStyle: "preserve-3d",
           }}
         >
-          {/* ── Image side ── */}
           <div className="relative overflow-hidden" style={{ minHeight: 340 }}>
-            {imgSrc && !imgError ? (
-              <motion.img
+            {imgSrc ? (
+              <LazyImage
                 src={imgSrc}
                 alt={project.title}
                 className="absolute inset-0 w-full h-full object-cover"
-                animate={{ scale: hovered ? 1.07 : 1 }}
-                transition={{ duration: 0.7, ease: "easeOut" }}
-                onError={() => setImgError(true)}
+                style={{ objectFit: "cover" }}
               />
             ) : (
               <div className="absolute inset-0 flex items-center justify-center"
@@ -460,13 +468,11 @@ function FeaturedCard({ project, onClick }) {
               </div>
             )}
 
-            {/* Gradient overlay */}
             <div className="absolute inset-0"
               style={{ background: "linear-gradient(to right, transparent 40%, rgba(10,10,15,0.9) 100%)" }} />
             <div className="absolute inset-0"
               style={{ background: "linear-gradient(to top, rgba(10,10,15,0.7) 0%, transparent 50%)" }} />
 
-            {/* Featured badge */}
             <div className="absolute top-5 left-5 z-20">
               <span
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest"
@@ -481,7 +487,6 @@ function FeaturedCard({ project, onClick }) {
               </span>
             </div>
 
-            {/* Ambient glow */}
             <motion.div
               className="absolute inset-0 z-10 pointer-events-none"
               animate={{ opacity: hovered ? 1 : 0 }}
@@ -492,10 +497,8 @@ function FeaturedCard({ project, onClick }) {
             />
           </div>
 
-          {/* ── Content side ── */}
           <div className="relative z-10 flex flex-col justify-center p-8 md:p-10 lg:p-12"
             style={{ transform: "translateZ(30px)" }}>
-            {/* Category */}
             <div className="flex items-center gap-3 mb-5">
               <div className="h-px w-8"
                 style={{ background: "linear-gradient(90deg, #531F8F, transparent)" }} />
@@ -516,7 +519,6 @@ function FeaturedCard({ project, onClick }) {
               {project.shortDesc}
             </p>
 
-            {/* Tech tags */}
             {tags.length > 0 && (
               <div className="flex flex-wrap gap-2 mb-8">
                 {tags.map((tech, i) => (
@@ -533,16 +535,12 @@ function FeaturedCard({ project, onClick }) {
               </div>
             )}
 
-            {/* CTA Buttons */}
             <div className="flex items-center gap-3 flex-wrap">
               <motion.button
                 whileHover={{ scale: 1.04, boxShadow: "0 0 30px rgba(83,31,143,0.5)" }}
                 whileTap={{ scale: 0.97 }}
                 className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all duration-200"
-                style={{
-                  background: "#531F8F",
-                  color: "#fff",
-                }}
+                style={{ background: "#531F8F", color: "#fff" }}
               >
                 View Details <ArrowUpRight size={15} />
               </motion.button>
@@ -583,7 +581,6 @@ function FeaturedCard({ project, onClick }) {
             </div>
           </div>
 
-          {/* Bottom accent */}
           <motion.div
             className="absolute bottom-0 left-0 h-[2px]"
             animate={{ width: hovered ? "100%" : "0%" }}
@@ -598,12 +595,11 @@ function FeaturedCard({ project, onClick }) {
   );
 }
 
-/* ── Loading Skeleton ──────────────────────────────────────────────────── */
 function Skeleton() {
   return (
     <div className="overflow-hidden rounded-2xl animate-pulse"
       style={{ background: "rgba(13,13,23,0.6)", border: "1px solid rgba(255,255,255,0.04)" }}>
-      <div className="h-52" style={{ background: "rgba(255,255,255,0.03)" }} />
+      <div className="w-full" style={{ aspectRatio: "16/9", background: "rgba(255,255,255,0.03)" }} />
       <div className="p-5 space-y-3">
         <div className="h-4 rounded" style={{ background: "rgba(255,255,255,0.05)", width: "70%" }} />
         <div className="h-3 rounded" style={{ background: "rgba(255,255,255,0.03)", width: "90%" }} />
@@ -613,7 +609,6 @@ function Skeleton() {
   );
 }
 
-/* ── Main Section ──────────────────────────────────────────────────────── */
 export default function ProjectsSection() {
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -621,7 +616,6 @@ export default function ProjectsSection() {
   const navigate = useNavigate();
   const sectionRef = useRef(null);
 
-  // Parallax background
   const { scrollYProgress: bgProgress } = useScroll({
     target: sectionRef,
     offset: ["start start", "end end"],
@@ -657,9 +651,7 @@ export default function ProjectsSection() {
       className="relative w-full overflow-hidden py-24 md:py-32"
       style={{ background: "#030308" }}
     >
-      {/* ── Animated background layers ── */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        {/* Grid */}
         <div
           className="absolute inset-0"
           style={{
@@ -669,7 +661,6 @@ export default function ProjectsSection() {
           }}
         />
 
-        {/* Orbital glows */}
         <motion.div
           style={{ y: bgY, background: "radial-gradient(circle, rgba(83,31,143,0.06) 0%, transparent 70%)" }}
           className="absolute -top-40 left-1/4 w-[700px] h-[700px] rounded-full"
@@ -688,7 +679,6 @@ export default function ProjectsSection() {
 
       <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-        {/* ── Section Header ─────────────────────────────────────────── */}
         <motion.div
           initial={{ opacity: 0, y: -30 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -696,7 +686,6 @@ export default function ProjectsSection() {
           transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
           className="mb-12 md:mb-16"
         >
-          {/* Eyebrow */}
           <div className="flex items-center gap-3 mb-6">
             <div
               className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-widest"
@@ -737,7 +726,6 @@ export default function ProjectsSection() {
               </p>
             </div>
 
-            {/* Stats */}
             <div className="flex items-center gap-8 flex-shrink-0">
               {[
                 { label: "Projects",   value: projects.length },
@@ -772,7 +760,6 @@ export default function ProjectsSection() {
           </div>
         </motion.div>
 
-        {/* ── Category Filters ───────────────────────────────────────── */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -810,7 +797,6 @@ export default function ProjectsSection() {
           })}
         </motion.div>
 
-        {/* ── Project Grid ──────────────────────────────────────────── */}
         {loading ? (
           <div className="space-y-6">
             <div className="h-80 rounded-3xl animate-pulse"
@@ -829,31 +815,28 @@ export default function ProjectsSection() {
               transition={{ duration: 0.35 }}
               variants={staggerContainer}
             >
-              {/* Featured card */}
               {featured && (
                 <motion.div variants={fadeInUp} className="mb-6 md:mb-8">
                   <FeaturedCard
                     project={featured}
-                    onClick={() => navigate(`/projects/${featured.id}`)}
+                    onClick={() => navigate(`/projects/${featured.slug || featured._id}`)}
                   />
                 </motion.div>
               )}
 
-              {/* Grid cards */}
               {rest.length > 0 && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6">
                   {rest.map((project, i) => (
                     <GlassCard
-                      key={project._id || project.id}
+                      key={project.slug || project._id}
                       project={project}
                       index={i + 1}
-                      onClick={() => navigate(`/projects/${project.id}`)}
+                      onClick={() => navigate(`/projects/${project.slug || project._id}`)}
                     />
                   ))}
                 </div>
               )}
 
-              {/* Empty state */}
               {filtered.length === 0 && (
                 <motion.div
                   variants={fadeInUp}
@@ -873,7 +856,6 @@ export default function ProjectsSection() {
           </AnimatePresence>
         )}
 
-        {/* ── Footer CTA ────────────────────────────────────────────── */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}

@@ -3,19 +3,18 @@ const upload = require("../config/multer");
 
 const {
   getProjects,
-  getProjectById,
+  getProjectBySlug,
   createProject,
   updateProject,
   deleteProject,
 } = require("../controllers/projectController");
 
-// 🔥 file upload middleware added
 router.get("/", getProjects);
-router.get("/:id", getProjectById);
+router.get("/:slug", getProjectBySlug);
 
-router.post("/", upload.single("image"), createProject);
-router.put("/:id", upload.single("image"), updateProject);
+router.post("/", upload.single("thumbnail"), createProject);
+router.put("/:slug", upload.single("thumbnail"), updateProject);
 
-router.delete("/:id", deleteProject);
+router.delete("/:slug", deleteProject);
 
 module.exports = router;

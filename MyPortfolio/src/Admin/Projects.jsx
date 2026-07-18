@@ -1,101 +1,92 @@
-import { useEffect, useState } from "react";
+  import { useEffect, useState } from "react";
 import axios from "axios";
 import toast from "react-hot-toast";
-import { Github, ExternalLink, Pencil, Trash2, Plus, X, Upload, Briefcase, Code2 } from "lucide-react";
+import { 
+  Github, ExternalLink, Pencil, Trash2, Plus, X, Upload, Briefcase, 
+  Code2, ImageIcon, Link, Sparkles, Zap, Shield, Layers, ChevronDown 
+} from "lucide-react";
 
 const BASE = import.meta.env.VITE_API_URL || "https://portfolio-036e.onrender.com";
 
-const inputCls = "w-full px-3.5 py-2.5 rounded-xl text-sm text-white placeholder:text-zinc-700 outline-none transition-all";
-const inputStyle = { background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" };
-const focusStyle = { borderColor: "rgba(124,58,237,0.5)" };
+const ALLOWED_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
+const MAX_SIZE = 5 * 1024 * 1024;
 
-function Field({ label, children }) {
+function ProjectImage({ src, alt }) {
+  const [error, setError] = useState(false);
+  if (error) {
+    return (
+      <div className="w-full h-full flex items-center justify-center" style={{ background: "rgba(124,58,237,0.08)" }}>
+        <ImageIcon size={36} style={{ color: "rgba(124,58,237,0.3)" }} />
+      </div>
+    );
+  }
   return (
-    <div className="space-y-1.5">
-      <label className="text-[10px] font-bold text-zinc-600 uppercase tracking-widest">{label}</label>
-      {children}
-    </div>
-  );
-}
-
-function Input({ label, ...props }) {
-  return (
-    <Field label={label}>
-      <input
-        className={inputCls}
-        style={inputStyle}
-        onFocus={(e) => Object.assign(e.target.style, focusStyle)}
-        onBlur={(e) => Object.assign(e.target.style, inputStyle)}
-        {...props}
-      />
-    </Field>
-  );
-}
-
-function Textarea({ label, ...props }) {
-  return (
-    <Field label={label}>
-      <textarea
-        className={`${inputCls} resize-none`}
-        style={inputStyle}
-        onFocus={(e) => Object.assign(e.target.style, focusStyle)}
-        onBlur={(e) => Object.assign(e.target.style, inputStyle)}
-        rows={3}
-        {...props}
-      />
-    </Field>
+    <img src={src} alt={alt}
+      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+      style={{ filter: "brightness(0.85)" }}
+      onError={() => setError(true)} />
   );
 }
 
 const EMPTY_FORM = {
-  id:"",title:"",shortDesc:"",detailedDesc:"",category:"",
+  title:"",shortDesc:"",detailedDesc:"",category:"",
   roles:"",authentication:"",frontend:"",backend:"",database:"",
   aiModel:"",payment:"",apiIntegration:"",tooling:"",stateManagement:"",
   visualization:"",uiHighlights:"",businessLogicSimulation:"",
   targetUsers:"",futureEnhancements:"",liveDemo:"",github:""
 };
 
-function ProjectImage({ src, alt }) {
-  const [error, setError] = useState(false);
-  if (error) {
-    return (
-      <div className="w-full h-full flex items-center justify-center" style={{ background: "rgba(124,58,237,0.06)" }}>
-        <Code2 size={36} style={{ color: "rgba(124,58,237,0.25)" }} />
-      </div>
-    );
-  }
-  return (
-    <img
-      src={src}
-      alt={alt}
-      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-      style={{ filter: "brightness(0.8)" }}
-      onError={() => setError(true)}
-    />
-  );
-}
+const generateSlug = (title) => {
+  if (!title) return "";
+  return title
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\s-]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-+|-+$/g, "");
+};
 
 export default function Projects() {
   const [projects,   setProjects]   = useState([]);
   const [categories, setCategories] = useState([]);
   const [open,       setOpen]       = useState(false);
-  const [editId,     setEditId]     = useState(null);
+  const [editSlug,   setEditSlug]   = useState(null);
   const [preview,    setPreview]    = useState(null);
   const [imageFile,  setImageFile]  = useState(null);
   const [loading,    setLoading]    = useState(false);
   const [form,       setForm]       = useState(EMPTY_FORM);
+  const [imageError, setImageError] = useState("");
+  const [slug,       setSlug]       = useState("");
+  const [expandedSections, setExpandedSections] = useState({ tech: true, extra: false });
 
   const fetchProjects   = () => axios.get(`${BASE}/api/projects`).then(r => setProjects(r.data));
   const fetchCategories = () => axios.get(`${BASE}/api/category`).then(r => setCategories(r.data));
 
   useEffect(() => { fetchProjects(); fetchCategories(); }, []);
 
-  const handleChange = (e) => setForm(f => ({ ...f, [e.target.name]: e.target.value }));
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setForm(f => ({ ...f, [name]: value }));
+    if (name === "title") {
+      setSlug(generateSlug(value));
+    }
+  };
 
   const handleFile = (e) => {
     const file = e.target.files[0];
+    setImageError("");
+    if (!file) return;
+    if (!ALLOWED_TYPES.includes(file.type)) {
+      setImageError("Only JPG, JPEG, PNG, and WebP files are allowed");
+      e.target.value = ""; return;
+    }
+    if (file.size > MAX_SIZE) {
+      setImageError("File size exceeds 5MB limit");
+      e.target.value = ""; return;
+    }
     setImageFile(file);
-    if (file) setPreview(URL.createObjectURL(file));
+    setPreview(URL.createObjectURL(file));
   };
 
   const handleSubmit = async (e) => {
@@ -103,29 +94,34 @@ export default function Projects() {
     setLoading(true);
     const fd = new FormData();
     Object.keys(form).forEach(k => fd.append(k, form[k] || ""));
-    if (imageFile) fd.append("image", imageFile);
+    fd.append("slug", slug || generateSlug(form.title));
+    if (imageFile) fd.append("thumbnail", imageFile);
     try {
-      editId
-        ? await axios.put(`${BASE}/api/projects/${editId}`, fd)
-        : await axios.post(`${BASE}/api/projects`, fd);
+      if (editSlug) {
+        await axios.put(`${BASE}/api/projects/${editSlug}`, fd);
+      } else {
+        await axios.post(`${BASE}/api/projects`, fd);
+      }
       resetForm(); fetchProjects();
-      toast.success(editId ? "Project updated" : "Project created");
+      toast.success(editSlug ? "Project updated" : "Project created");
     } catch (err) {
       console.error(err);
-      const msg = err.response?.data?.error || err.message || "Network Error – server may be cold starting";
+      const msg = err.response?.data?.error || err.message || "Network Error";
       toast.error(msg);
     }
     setLoading(false);
   };
 
   const resetForm = () => {
-    setOpen(false); setEditId(null); setImageFile(null); setPreview(null);
+    setOpen(false); setEditSlug(null); setImageFile(null); setPreview(null);
+    setImageError(""); setSlug("");
     setForm(EMPTY_FORM);
+    setExpandedSections({ tech: true, extra: false });
   };
 
   const handleEdit = (p) => {
     setForm({
-      id: p.id||"", title: p.title||"", shortDesc: p.shortDesc||"",
+      title: p.title||"", shortDesc: p.shortDesc||"",
       detailedDesc: p.detailedDesc||"", category: p.category||"",
       roles: (p.roles||[]).join(","), authentication: (p.authentication||[]).join(","),
       frontend: p.techStack?.frontend?.join(",")||"", backend: p.techStack?.backend?.join(",")||"",
@@ -139,213 +135,414 @@ export default function Projects() {
       futureEnhancements: (p.futureEnhancements||[]).join(","),
       liveDemo: p.liveDemo||"", github: p.github||"",
     });
-    setPreview(p.image ? p.image : null);
-    setEditId(p.id); setOpen(true);
+    setSlug(p.slug || "");
+    const thumbUrl = p.thumbnail?.url || p.image || null;
+    setPreview(thumbUrl);
+    setEditSlug(p.slug || p._id); setOpen(true);
   };
 
-  const handleDelete = async (id) => {
+  const handleDelete = async (slug) => {
     if (!window.confirm("Delete this project?")) return;
-    await axios.delete(`${BASE}/api/projects/${id}`);
+    try {
+      await axios.delete(`${BASE}/api/projects/${slug}`);
+      toast.success("Project deleted");
+    } catch (err) {
+      toast.error(err.response?.data?.error || "Delete failed");
+    }
     fetchProjects();
   };
 
   const TECH_FIELDS = ["frontend","backend","database","aiModel","payment","apiIntegration","tooling","stateManagement","visualization"];
   const EXTRA_FIELDS = ["roles","authentication","uiHighlights","businessLogicSimulation","targetUsers","futureEnhancements"];
 
+  const toggleSection = (section) => {
+    setExpandedSections(prev => ({ ...prev, [section]: !prev[section] }));
+  };
+
   return (
-    <div className="min-h-screen p-5 md:p-8" style={{ background: "#030308" }}>
+    <div className="min-h-screen p-5 md:p-10" style={{ background: "linear-gradient(135deg, #030308 0%, #1a0f2e 50%, #030308 100%)" }}>
+      <style>{`
+        @keyframes fadeIn {
+          from { opacity: 0; transform: translateY(10px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideUp {
+          from { opacity: 0; transform: translateY(20px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes shimmer {
+          0% { background-position: -1000px 0; }
+          100% { background-position: 1000px 0; }
+        }
+
+        .card-hover {
+          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card-hover:hover {
+          transform: translateY(-8px);
+          box-shadow: 0 20px 40px rgba(124, 58, 237, 0.15);
+        }
+
+        .form-input {
+          width: 100%;
+          padding: 12px 14px;
+          background: rgba(124, 58, 237, 0.04);
+          border: 1.5px solid rgba(124, 58, 237, 0.2);
+          border-radius: 10px;
+          color: white;
+          font-size: 14px;
+          outline: none;
+          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .form-input::placeholder {
+          color: rgba(255, 255, 255, 0.35);
+        }
+
+        .form-input:focus {
+          background: rgba(124, 58, 237, 0.1);
+          border-color: rgba(124, 58, 237, 0.6);
+          box-shadow: 0 0 20px rgba(124, 58, 237, 0.2);
+        }
+
+        .section-header {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          margin-bottom: 16px;
+          padding-bottom: 12px;
+          border-bottom: 2px solid rgba(124, 58, 237, 0.2);
+          cursor: pointer;
+          user-select: none;
+        }
+
+        .section-title {
+          font-size: 14px;
+          font-weight: 700;
+          background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
+        }
+
+        .btn-primary {
+          color: white;
+          background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);
+          box-shadow: 0 4px 20px rgba(124, 58, 237, 0.3);
+          transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 6px 28px rgba(124, 58, 237, 0.4);
+          color:white
+        }
+
+        .btn-primary:active {
+          transform: translateY(0);
+        }
+
+        .btn-secondary {
+          color: white;
+          background: rgba(124, 58, 237, 0.12);
+          border: 1px solid rgba(124, 58, 237, 0.3);
+          transition: all 0.2s;
+        }
+
+        .btn-secondary:hover {
+          background: rgba(124, 58, 237, 0.2);
+          border-color: rgba(124, 58, 237, 0.5);
+          color:white
+        }
+
+        .fade-in {
+          animation: fadeIn 0.5s ease-out;
+        }
+
+        .slide-up {
+          animation: slideUp 0.4s ease-out;
+        }
+      `}</style>
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-12 slide-up">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <Briefcase size={14} className="text-purple-400" />
-            <span className="text-[11px] font-bold text-purple-400 uppercase tracking-widest font-mono">Portfolio</span>
+          <div className="flex items-center gap-2 mb-2">
+            <Briefcase size={16} className="text-purple-400" />
+            <span className="text-xs font-bold text-purple-400 uppercase tracking-widest font-mono">Portfolio</span>
           </div>
-          <h1 className="text-2xl md:text-3xl font-black text-white tracking-tight">Projects</h1>
-          <p className="text-zinc-600 text-sm mt-0.5">{projects.length} project{projects.length !== 1 ? "s" : ""} deployed</p>
+          <h1 className="text-4xl md:text-5xl font-black text-white tracking-tight mb-1">Projects</h1>
+          <p className="text-zinc-500 text-sm">{projects.length} project{projects.length !== 1 ? "s" : ""} deployed • Showcase your work</p>
         </div>
-        <button
-          onClick={() => setOpen(true)}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-white transition-all active:scale-95"
-          style={{ background: "linear-gradient(135deg,#7c3aed,#4f46e5)", boxShadow: "0 0 24px rgba(124,58,237,0.3)" }}
-        >
-          <Plus size={16} /> Add Project
+        <button onClick={() => setOpen(true)}
+          className="btn-primary inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-white uppercase tracking-wider">
+          <Plus size={18} /> Add Project
         </button>
       </div>
 
-      {/* Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
-        {projects.map((p) => (
-          <div key={p.id}
-            className="group rounded-2xl overflow-hidden transition-all duration-300 hover:-translate-y-1"
-            style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.06)" }}>
-
-            {/* Image */}
-            <div className="relative h-44 overflow-hidden">
-              {p.image ? (
-                <ProjectImage src={p.image} alt={p.title} />
+      {/* Projects Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+        {projects.map((p, idx) => {
+          const thumbSrc = p.thumbnail?.url || p.image || null;
+          return (
+          <div key={p.slug || p._id}
+            className="card-hover group rounded-2xl overflow-hidden fade-in"
+            style={{ 
+              background: "rgba(124, 58, 237, 0.04)",
+              border: "1px solid rgba(124, 58, 237, 0.15)",
+              animationDelay: `${idx * 0.05}s`
+            }}>
+            {/* Image Section */}
+            <div className="relative h-48 overflow-hidden bg-black/20">
+              {thumbSrc ? (
+                <ProjectImage src={thumbSrc} alt={p.title} />
               ) : (
-                <div className="w-full h-full flex items-center justify-center" style={{ background: "rgba(124,58,237,0.06)" }}>
-                  <Code2 size={36} style={{ color: "rgba(124,58,237,0.25)" }} />
+                <div className="w-full h-full flex items-center justify-center" style={{ background: "rgba(124, 58, 237, 0.08)" }}>
+                  <Code2 size={40} style={{ color: "rgba(124, 58, 237, 0.3)" }} />
                 </div>
               )}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-
-              {/* Quick links */}
-              <div className="absolute top-3 right-3 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+              
+              {/* Links Overlay */}
+              <div className="absolute top-3 right-3 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                 {p.github && p.github !== "#" && (
                   <a href={p.github} target="_blank" rel="noreferrer"
-                    className="p-1.5 rounded-lg text-zinc-300 hover:text-white transition-colors"
-                    style={{ background: "rgba(0,0,0,0.6)", backdropFilter: "blur(8px)" }}>
-                    <Github size={14} />
+                    className="p-2 rounded-lg text-white transition-all hover:scale-110"
+                    style={{ background: "rgba(0, 0, 0, 0.7)", backdropFilter: "blur(12px)" }}>
+                    <Github size={16} />
                   </a>
                 )}
                 {p.liveDemo && p.liveDemo !== "#" && (
                   <a href={p.liveDemo} target="_blank" rel="noreferrer"
-                    className="p-1.5 rounded-lg text-zinc-300 hover:text-white transition-colors"
-                    style={{ background: "rgba(0,0,0,0.6)", backdropFilter: "blur(8px)" }}>
-                    <ExternalLink size={14} />
+                    className="p-2 rounded-lg text-white transition-all hover:scale-110"
+                    style={{ background: "rgba(0, 0, 0, 0.7)", backdropFilter: "blur(12px)" }}>
+                    <ExternalLink size={16} />
                   </a>
                 )}
               </div>
 
+              {/* Category Badge */}
               {p.category && (
-                <span className="absolute bottom-3 left-3 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider"
-                  style={{ background: "rgba(124,58,237,0.2)", border: "1px solid rgba(124,58,237,0.3)", color: "#c4b5fd", backdropFilter: "blur(8px)" }}>
+                <span className="absolute bottom-3 left-3 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider"
+                  style={{ 
+                    background: "rgba(124, 58, 237, 0.25)",
+                    border: "1px solid rgba(124, 58, 237, 0.4)",
+                    color: "#c4b5fd",
+                    backdropFilter: "blur(12px)"
+                  }}>
                   {p.category.split("/")[0].trim()}
                 </span>
               )}
             </div>
 
-            {/* Body */}
-            <div className="p-4">
-              <h2 className="font-bold text-white text-sm leading-snug mb-1 line-clamp-1">{p.title}</h2>
+            {/* Content Section */}
+            <div className="p-5">
+              <div className="flex items-center gap-2 mb-2">
+                <Link size={11} className="text-purple-500" />
+                <span className="text-xs font-mono text-purple-400/70 truncate">{p.slug || p._id}</span>
+              </div>
+              <h2 className="font-bold text-white text-base leading-snug mb-2 line-clamp-2 group-hover:text-purple-300 transition-colors">{p.title}</h2>
               <p className="text-zinc-500 text-xs line-clamp-2 leading-relaxed mb-4">{p.shortDesc}</p>
 
+              {/* Action Buttons */}
               <div className="flex gap-2">
                 <button onClick={() => handleEdit(p)}
-                  className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-bold text-zinc-300 hover:text-white transition-all"
-                  style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)" }}>
-                  <Pencil size={12} /> Edit
+                  className="btn-secondary flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-lg text-xs font-bold text-white transition-all">
+                  <Pencil size={14} /> Edit
                 </button>
-                <button onClick={() => handleDelete(p.id)}
-                  className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-bold text-red-400 hover:text-red-300 transition-all"
-                  style={{ background: "rgba(239,68,68,0.06)", border: "1px solid rgba(239,68,68,0.15)" }}>
-                  <Trash2 size={12} /> Delete
+                <button onClick={() => handleDelete(p.slug || p._id)}
+                  className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-lg text-xs font-bold text-red-400 transition-all"
+                  style={{ background: "rgba(239, 68, 68, 0.08)", border: "1px solid rgba(239, 68, 68, 0.2)" }}>
+                  <Trash2 size={14} /> Delete
                 </button>
               </div>
             </div>
           </div>
-        ))}
+          );
+        })}
       </div>
+
+      {/* Empty State */}
+      {projects.length === 0 && (
+        <div className="flex flex-col items-center justify-center py-20">
+          <Code2 size={56} className="text-purple-500/30 mb-4" />
+          <p className="text-zinc-500 text-lg mb-4">No projects yet</p>
+          <button onClick={() => setOpen(true)}
+            className="btn-primary flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-white">
+            <Plus size={16} /> Create Your First Project
+          </button>
+        </div>
+      )}
 
       {/* Modal */}
       {open && (
         <div className="fixed inset-0 z-50 flex items-start justify-center p-4 overflow-y-auto"
-          style={{ background: "rgba(0,0,0,0.85)", backdropFilter: "blur(12px)" }}>
-          <div className="relative w-full max-w-3xl my-8 rounded-2xl overflow-hidden"
-            style={{ background: "#0a0a12", border: "1px solid rgba(255,255,255,0.08)" }}>
-
-            {/* Modal header */}
-            <div className="sticky top-0 z-10 flex items-center justify-between px-6 py-4 border-b border-white/[0.06]"
-              style={{ background: "rgba(10,10,18,0.95)", backdropFilter: "blur(20px)" }}>
+          style={{ background: "rgba(0, 0, 0, 0.8)", backdropFilter: "blur(12px)" }}>
+          <div className="relative w-full max-w-3xl my-8 rounded-2xl overflow-hidden slide-up"
+            style={{ background: "rgba(3, 3, 8, 0.95)", border: "1px solid rgba(124, 58, 237, 0.2)" }}>
+            
+            {/* Modal Header */}
+            <div className="sticky top-0 z-10 flex items-center justify-between px-6 py-4 border-b border-purple-500/20"
+              style={{ background: "rgba(3, 3, 8, 0.98)", backdropFilter: "blur(20px)" }}>
               <div>
-                <h2 className="text-base font-black text-white uppercase tracking-tight">
-                  {editId ? "Edit" : "New"} <span className="text-purple-400">Project</span>
+                <h2 className="text-lg font-black text-white uppercase tracking-tight">
+                  {editSlug ? "Edit" : "Add New"} <span className="text-purple-400">Project</span>
                 </h2>
-                {editId && <p className="text-[10px] text-zinc-600 font-mono mt-0.5">ID: {editId}</p>}
+                {editSlug && <p className="text-xs text-purple-400/60 font-mono mt-1">Slug: {editSlug}</p>}
               </div>
               <button onClick={resetForm} className="p-2 rounded-lg text-zinc-500 hover:text-white hover:bg-white/5 transition-all">
-                <X size={18} />
+                <X size={20} />
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-6 space-y-6">
+            {/* Form Content */}
+            <form onSubmit={handleSubmit} className="p-6 space-y-6 max-h-[80vh] overflow-y-auto">
+              
+              {/* Basic Info Section */}
+              <div>
+                <div className="section-header">
+                  <Sparkles size={18} className="text-purple-400" />
+                  <span className="section-title">Basic Information</span>
+                </div>
 
-              {/* Core */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Input label="Project ID" name="id" value={form.id} onChange={handleChange} placeholder="e.g. my-project" />
-                <Input label="Title" name="title" value={form.title} onChange={handleChange} placeholder="Project title" />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-xs font-semibold text-zinc-400 uppercase tracking-wide mb-2 block">Project Title</label>
+                    <input name="title" value={form.title} onChange={handleChange} placeholder="e.g., AI-Powered CRM System"
+                      className="form-input" />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-zinc-400 uppercase tracking-wide mb-2 block">Category</label>
+                    <select name="category" value={form.category} onChange={handleChange}
+                      className="form-input">
+                      <option value="">Select category</option>
+                      {categories.map((c) => <option key={c.categoryId} value={c.name}>{c.name}</option>)}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="mt-4">
+                  <label className="text-xs font-semibold text-zinc-400 uppercase tracking-wide mb-2 block">Project Slug</label>
+                  <div className="form-input flex items-center gap-2 opacity-60 cursor-not-allowed" style={{ borderColor: "rgba(124, 58, 237, 0.3)" }}>
+                    <Link size={14} className="text-purple-400 flex-shrink-0" />
+                    <span className="text-zinc-400 text-sm truncate">{slug || generateSlug(form.title) || "—"}</span>
+                  </div>
+                </div>
+
+                <div className="mt-4">
+                  <label className="text-xs font-semibold text-zinc-400 uppercase tracking-wide mb-2 block">Short Description</label>
+                  <input name="shortDesc" value={form.shortDesc} onChange={handleChange} placeholder="One-line hook about your project..."
+                    className="form-input" />
+                </div>
+
+                <div className="mt-4">
+                  <label className="text-xs font-semibold text-zinc-400 uppercase tracking-wide mb-2 block">Detailed Description</label>
+                  <textarea name="detailedDesc" value={form.detailedDesc} onChange={handleChange} 
+                    placeholder="Full project breakdown, challenges solved, learnings..."
+                    className="form-input resize-none" rows={4} />
+                </div>
               </div>
 
-              {/* Category */}
-              <Field label="Category">
-                <select name="category" value={form.category} onChange={handleChange}
-                  className={inputCls} style={inputStyle}
-                  onFocus={(e) => Object.assign(e.target.style, focusStyle)}
-                  onBlur={(e) => Object.assign(e.target.style, inputStyle)}>
-                  <option value="">Select category</option>
-                  {categories.map((c) => <option key={c.categoryId} value={c.name}>{c.name}</option>)}
-                </select>
-              </Field>
+              {/* Thumbnail Section */}
+              <div>
+                <div className="section-header">
+                  <ImageIcon size={18} className="text-purple-400" />
+                  <span className="section-title">Thumbnail Image</span>
+                </div>
 
-              {/* Descriptions */}
-              <Input label="Short Description" name="shortDesc" value={form.shortDesc} onChange={handleChange} placeholder="One-line hook" />
-              <Textarea label="Detailed Description" name="detailedDesc" value={form.detailedDesc} onChange={handleChange} placeholder="Full project breakdown..." />
-
-              {/* Image upload */}
-              <Field label="Project Image">
-                <label className="relative flex flex-col items-center justify-center h-36 rounded-xl cursor-pointer transition-all"
-                  style={{ background: "rgba(255,255,255,0.02)", border: "2px dashed rgba(255,255,255,0.1)" }}
-                  onMouseEnter={(e) => e.currentTarget.style.borderColor = "rgba(124,58,237,0.4)"}
-                  onMouseLeave={(e) => e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)"}>
-                  <input type="file" onChange={handleFile} className="absolute inset-0 opacity-0 cursor-pointer" />
+                <label className="relative flex flex-col items-center justify-center h-40 rounded-xl cursor-pointer transition-all"
+                  style={{ background: "rgba(124, 58, 237, 0.06)", border: "2px dashed rgba(124, 58, 237, 0.3)" }}>
+                  <input type="file" accept=".jpg,.jpeg,.png,.webp" onChange={handleFile} className="absolute inset-0 opacity-0 cursor-pointer" />
                   {preview
-                    ? <img src={preview} alt="preview" className="h-full w-full object-cover rounded-xl" />
-                    : <div className="flex flex-col items-center gap-2 text-zinc-600">
-                        <Upload size={22} />
-                        <p className="text-xs font-medium">Click or drag to upload</p>
-                        <p className="text-[10px]">PNG, JPG up to 10MB</p>
+                    ? <img src={preview} alt="preview" className="h-full w-full object-cover rounded-lg" />
+                    : <div className="flex flex-col items-center gap-2 text-zinc-500">
+                        <Upload size={24} className="text-purple-400" />
+                        <p className="text-sm font-semibold">Click or drag to upload</p>
+                        <p className="text-xs">JPG, JPEG, PNG, WebP — max 5MB</p>
                       </div>
                   }
                 </label>
-              </Field>
+                {imageError && <p className="text-red-400 text-xs mt-2">❌ {imageError}</p>}
+              </div>
 
-              {/* Tech stack */}
+              {/* Tech Stack Section */}
               <div>
-                <p className="text-[10px] font-bold text-zinc-600 uppercase tracking-widest mb-3">Tech Stack (comma separated)</p>
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                  {TECH_FIELDS.map(k => (
-                    <input key={k} name={k} value={form[k]} onChange={handleChange}
-                      placeholder={k.replace(/([A-Z])/g, " $1").trim()}
-                      className={inputCls} style={inputStyle}
-                      onFocus={(e) => Object.assign(e.target.style, focusStyle)}
-                      onBlur={(e) => Object.assign(e.target.style, inputStyle)} />
-                  ))}
+                <div className="section-header cursor-pointer" onClick={() => toggleSection('tech')}>
+                  <Code2 size={18} className="text-purple-400" />
+                  <span className="section-title flex-1">Tech Stack</span>
+                  <ChevronDown size={16} className={`text-purple-400 transition-transform ${expandedSections.tech ? 'rotate-180' : ''}`} />
+                </div>
+
+                {expandedSections.tech && (
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                    {["frontend", "backend", "database", "aiModel", "payment", "apiIntegration"].map(k => (
+                      <div key={k}>
+                        <label className="text-xs font-semibold text-zinc-400 uppercase tracking-wide mb-1 block capitalize">{k.replace(/([A-Z])/g, " $1")}</label>
+                        <input name={k} value={form[k]} onChange={handleChange}
+                          placeholder="React, Node.js..."
+                          className="form-input text-xs" />
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Additional Info Section */}
+              <div>
+                <div className="section-header cursor-pointer" onClick={() => toggleSection('extra')}>
+                  <Zap size={18} className="text-purple-400" />
+                  <span className="section-title flex-1">Additional Info</span>
+                  <ChevronDown size={16} className={`text-purple-400 transition-transform ${expandedSections.extra ? 'rotate-180' : ''}`} />
+                </div>
+
+                {expandedSections.extra && (
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                    {["roles", "authentication", "uiHighlights", "businessLogicSimulation", "targetUsers", "futureEnhancements"].map(k => (
+                      <div key={k}>
+                        <label className="text-xs font-semibold text-zinc-400 uppercase tracking-wide mb-1 block capitalize">{k.replace(/([A-Z])/g, " $1")}</label>
+                        <input name={k} value={form[k]} onChange={handleChange}
+                          placeholder="Comma separated..."
+                          className="form-input text-xs" />
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Links Section */}
+              <div>
+                <div className="section-header">
+                  <Link size={18} className="text-purple-400" />
+                  <span className="section-title">Project Links</span>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-xs font-semibold text-zinc-400 uppercase tracking-wide mb-2 block">Live Demo URL</label>
+                    <input name="liveDemo" value={form.liveDemo} onChange={handleChange} 
+                      placeholder="https://example.com"
+                      className="form-input" />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-zinc-400 uppercase tracking-wide mb-2 block">GitHub Repository</label>
+                    <input name="github" value={form.github} onChange={handleChange} 
+                      placeholder="https://github.com/username/repo"
+                      className="form-input" />
+                  </div>
                 </div>
               </div>
 
-              {/* Extra fields */}
-              <div>
-                <p className="text-[10px] font-bold text-zinc-600 uppercase tracking-widest mb-3">Additional Info (comma separated)</p>
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                  {EXTRA_FIELDS.map(k => (
-                    <input key={k} name={k} value={form[k]} onChange={handleChange}
-                      placeholder={k.replace(/([A-Z])/g, " $1").trim()}
-                      className={inputCls} style={inputStyle}
-                      onFocus={(e) => Object.assign(e.target.style, focusStyle)}
-                      onBlur={(e) => Object.assign(e.target.style, inputStyle)} />
-                  ))}
-                </div>
-              </div>
-
-              {/* Links */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Input label="Live Demo URL" name="liveDemo" value={form.liveDemo} onChange={handleChange} placeholder="https://..." />
-                <Input label="GitHub URL"    name="github"   value={form.github}   onChange={handleChange} placeholder="https://github.com/..." />
-              </div>
-
-              {/* Actions */}
-              <div className="flex gap-3 pt-2 border-t border-white/[0.06]">
+              {/* Action Buttons */}
+              <div className="flex gap-3 pt-4 border-t border-purple-500/20">
                 <button type="submit" disabled={loading}
-                  className="flex-1 py-3 rounded-xl text-sm font-black uppercase tracking-widest text-white transition-all active:scale-95 disabled:opacity-50"
-                  style={{ background: "linear-gradient(135deg,#7c3aed,#4f46e5)", boxShadow: "0 0 24px rgba(124,58,237,0.25)" }}>
-                  {loading ? "Saving..." : editId ? "Update Project" : "Deploy Project"}
+                  className="btn-primary flex-1 py-3 rounded-xl text-sm font-bold text-white uppercase tracking-wider disabled:opacity-50">
+                  {loading ? "Saving..." : editSlug ? "💾 Update Project" : "🚀 Deploy Project"}
                 </button>
                 <button type="button" onClick={resetForm}
-                  className="px-6 py-3 rounded-xl text-sm font-bold text-zinc-400 hover:text-white transition-all"
-                  style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}>
+                  className="btn-secondary px-6 py-3 rounded-xl text-sm font-bold text-zinc-300">
                   Cancel
                 </button>
               </div>

@@ -1,6 +1,7 @@
 const Project = require("../models/Project");
+const { uploadToCloudinary, deleteFromCloudinary } = require("../middleware/cloudinaryUpload");
+const { generateSlug, ensureUniqueSlug } = require("../utils/generateSlug");
 
-// helper: convert comma string → array
 const toArray = (value) => {
   if (!value) return [];
   return Array.isArray(value)
@@ -8,140 +9,160 @@ const toArray = (value) => {
     : value.split(",").map((v) => v.trim());
 };
 
-// 🔥 ID generator
-const generateProjectId = async () => {
-  const lastProject = await Project.findOne()
-    .sort({ createdAt: -1 })
-    .select("id");
+const buildTechStack = (data) => ({
+  frontend: toArray(data.frontend),
+  backend: toArray(data.backend),
+  database: toArray(data.database),
+  aiModel: toArray(data.aiModel),
+  payment: toArray(data.payment),
+  apiIntegration: toArray(data.apiIntegration),
+  tooling: toArray(data.tooling),
+  stateManagement: toArray(data.stateManagement),
+  visualization: toArray(data.visualization),
+});
 
-  if (!lastProject || !lastProject.id || !lastProject.id.includes("-")) {
-    return "pro-001";
-  }
+const buildArrays = (data) => ({
+  roles: toArray(data.roles),
+  authentication: toArray(data.authentication),
+  uiHighlights: toArray(data.uiHighlights),
+  businessLogicSimulation: toArray(data.businessLogicSimulation),
+  targetUsers: toArray(data.targetUsers),
+  futureEnhancements: toArray(data.futureEnhancements),
+});
 
-  const lastNumber = parseInt(lastProject.id.split("-")[1]) || 0;
-  return `pro-${String(lastNumber + 1).padStart(3, "0")}`;
-};
-// CREATE
 exports.createProject = async (req, res) => {
   try {
     const data = req.body;
+    const rawSlug = generateSlug(data.title || data.slug);
+    const slug = await ensureUniqueSlug(rawSlug);
 
-    const projectId = await generateProjectId();
+    let thumbnail = { url: "", publicId: "" };
+
+    if (req.file) {
+      const result = await uploadToCloudinary(req.file.buffer, slug);
+      thumbnail = { url: result.secure_url, publicId: result.public_id };
+    }
 
     const project = await Project.create({
       ...data,
-
-      id: projectId, // 🔥 AUTO ID
-
-      roles: toArray(data.roles),
-      authentication: toArray(data.authentication),
-
-      uiHighlights: toArray(data.uiHighlights),
-      businessLogicSimulation: toArray(data.businessLogicSimulation),
-      targetUsers: toArray(data.targetUsers),
-      futureEnhancements: toArray(data.futureEnhancements),
-
-      techStack: {
-        frontend: toArray(data.frontend),
-        backend: toArray(data.backend),
-        database: toArray(data.database),
-        aiModel: toArray(data.aiModel),
-        payment: toArray(data.payment),
-        apiIntegration: toArray(data.apiIntegration),
-        tooling: toArray(data.tooling),
-        stateManagement: toArray(data.stateManagement),
-        visualization: toArray(data.visualization)
-      },
-
-      image: req.file ? `/uploads/${req.file.filename}` : ""
+      slug,
+      thumbnail,
+      ...buildArrays(data),
+      techStack: buildTechStack(data),
+      image: "",
     });
 
     res.json(project);
-
   } catch (err) {
+    console.error("❌ createProject error:", err);
     res.status(500).json({ error: err.message });
   }
 };
-// UPDATE
+
 exports.updateProject = async (req, res) => {
   try {
     const data = req.body;
+    let existing = await Project.findOne({ slug: req.params.slug });
+
+    if (!existing) {
+      existing = await Project.findById(req.params.slug);
+    }
+
+    if (!existing) {
+      return res.status(404).json({ error: "Project not found" });
+    }
+
+    await migrateProject(existing);
+
+    const rawSlug = generateSlug(data.title || existing.title);
+    const slug = rawSlug !== existing.slug
+      ? await ensureUniqueSlug(rawSlug, existing.slug)
+      : existing.slug;
+
+    let thumbnail = existing.thumbnail || { url: "", publicId: "" };
+
+    if (req.file) {
+      if (thumbnail.publicId) {
+        await deleteFromCloudinary(thumbnail.publicId);
+      }
+      const result = await uploadToCloudinary(req.file.buffer, slug);
+      thumbnail = { url: result.secure_url, publicId: result.public_id };
+    }
 
     const updateData = {
       ...data,
-
-      roles: toArray(data.roles),
-      authentication: toArray(data.authentication),
-
-      uiHighlights: toArray(data.uiHighlights),
-      businessLogicSimulation: toArray(data.businessLogicSimulation),
-      targetUsers: toArray(data.targetUsers),
-      futureEnhancements: toArray(data.futureEnhancements),
-
-      techStack: {
-        frontend: toArray(data.frontend),
-        backend: toArray(data.backend),
-        database: toArray(data.database),
-        aiModel: toArray(data.aiModel),
-        payment: toArray(data.payment),
-        apiIntegration: toArray(data.apiIntegration),
-        tooling: toArray(data.tooling),
-        stateManagement: toArray(data.stateManagement),
-        visualization: toArray(data.visualization)
-      }
+      slug,
+      thumbnail,
+      ...buildArrays(data),
+      techStack: buildTechStack(data),
     };
 
-    // if new image uploaded
-    if (req.file) {
-      updateData.image = `/uploads/${req.file.filename}`;
-    }
-
     const project = await Project.findOneAndUpdate(
-      { id: req.params.id },
+      { _id: existing._id },
       updateData,
       { new: true }
     );
 
     res.json(project);
   } catch (err) {
+    console.error("❌ updateProject error:", err);
     res.status(500).json({ error: err.message });
   }
 };
 
-// // GET ALL
-// exports.getProjects = async (req, res) => {
-//   const data = await Project.find();
-//   res.json(data);
-// };
+const migrateProject = async (project) => {
+  if (!project.slug) {
+    const slug = generateSlug(project.title || "project");
+    const uniqueSlug = await ensureUniqueSlug(slug);
+    await Project.findByIdAndUpdate(project._id, { slug: uniqueSlug });
+    project.slug = uniqueSlug;
+  }
+  return project;
+};
+
 exports.getProjects = async (req, res) => {
   try {
-    console.log("🔥 GET PROJECTS HIT");
-
     const data = await Project.find();
-
-    console.log("✅ Projects:", data);
-
-    res.status(200).json(data);
-
+    for (const proj of data) {
+      await migrateProject(proj);
+    }
+    const migrated = await Project.find();
+    res.status(200).json(migrated);
   } catch (err) {
-    console.error("❌ ERROR IN getProjects:");
-    console.error(err); // FULL ERROR
-
-    res.status(500).json({
-      success: false,
-      message: err.message,
-    });
+    res.status(500).json({ success: false, message: err.message });
   }
 };
 
-// GET ONE
-exports.getProjectById = async (req, res) => {
-  const data = await Project.findOne({ id: req.params.id });
-  res.json(data);
+exports.getProjectBySlug = async (req, res) => {
+  try {
+    let data = await Project.findOne({ slug: req.params.slug });
+    if (!data) {
+      data = await Project.findById(req.params.slug);
+    }
+    if (data) await migrateProject(data);
+    res.json(data);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 };
 
-// DELETE
 exports.deleteProject = async (req, res) => {
-  await Project.findOneAndDelete({ id: req.params.id });
-  res.json({ message: "Deleted" });
+  try {
+    let project = await Project.findOne({ slug: req.params.slug });
+
+    if (!project) {
+      project = await Project.findById(req.params.slug);
+    }
+
+    if (project) {
+      if (project.thumbnail && project.thumbnail.publicId) {
+        await deleteFromCloudinary(project.thumbnail.publicId);
+      }
+      await Project.findOneAndDelete({ _id: project._id });
+    }
+
+    res.json({ message: "Deleted" });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 };

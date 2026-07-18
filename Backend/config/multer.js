@@ -1,19 +1,24 @@
 const multer = require("multer");
-const path = require("path");
 
-// storage config
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, "uploads/");
-  },
-  filename: (req, file, cb) => {
-    cb(
-      null,
-      Date.now() + "-" + file.originalname
+const storage = multer.memoryStorage();
+
+const fileFilter = (req, file, cb) => {
+  const allowed = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
+
+  if (!allowed.includes(file.mimetype)) {
+    return cb(
+      new Error("Only JPG, JPEG, PNG, and WebP files are allowed"),
+      false
     );
   }
-});
 
-const upload = multer({ storage });
+  cb(null, true);
+};
+
+const upload = multer({
+  storage,
+  fileFilter,
+  limits: { fileSize: 5 * 1024 * 1024 },
+});
 
 module.exports = upload;

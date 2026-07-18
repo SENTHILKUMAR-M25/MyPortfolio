@@ -4,25 +4,31 @@ import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import {
   Search, ExternalLink, Github, ArrowUpRight, Layers,
-  Sparkles, ArrowLeft, ChevronDown, X, SlidersHorizontal,
+  Sparkles, ArrowLeft, ChevronDown, X, SlidersHorizontal, ImageIcon,
 } from "lucide-react";
 import localProjects from "./Projectdata";
 
 const BASE_URL = import.meta.env.VITE_API_URL || "https://portfolio-036e.onrender.com";
 const PER_PAGE = 9;
 
-function resolveImage(img) {
-  if (!img) return null;
-  if (typeof img === "object" && img?.default) img = img.default;
-  if (typeof img === "object" && img?.src) img = img.src;
-  if (typeof img !== "string") return null;
-  if (img.startsWith("http")) return img;
-  if (img.startsWith("/uploads")) return img;
-  return img;
+function getProjectThumbnail(project) {
+  if (!project) return null;
+  if (project.thumbnail?.url) return project.thumbnail.url;
+  if (project.image) {
+    const img = project.image;
+    if (typeof img === "object" && img?.default) return img.default;
+    if (typeof img === "object" && img?.src) return img.src;
+    if (typeof img === "string") {
+      if (img.startsWith("http")) return img;
+      if (img.startsWith("/uploads")) return img;
+      return img;
+    }
+  }
+  return null;
 }
 
 function hasValidImages(projects) {
-  return Array.isArray(projects) && projects.some((p) => p.image);
+  return Array.isArray(projects) && projects.some((p) => p.thumbnail?.url || p.image);
 }
 
 function getCategoryLabel(cat = "") {
@@ -326,10 +332,10 @@ export default function ProjectListing() {
           >
             {paginated.map((project, i) => (
               <ListingCard
-                key={project._id || project.id}
+                key={project.slug || project._id}
                 project={project}
                 index={i}
-                onClick={() => navigate(`/projects/${project.id}`)}
+                onClick={() => navigate(`/projects/${project.slug || project._id}`)}
               />
             ))}
           </motion.div>
@@ -376,7 +382,7 @@ export default function ProjectListing() {
 function ListingCard({ project, index, onClick }) {
   const [hovered, setHovered] = useState(false);
   const [imgError, setImgError] = useState(false);
-  const imgSrc = resolveImage(project.image);
+  const imgSrc = getProjectThumbnail(project);
   const cat = getCategoryLabel(project.category);
   const tags = useMemo(() => {
     if (!project.techStack) return [];
@@ -405,19 +411,17 @@ function ListingCard({ project, index, onClick }) {
         }}
       >
         {/* Image */}
-        <div className="relative overflow-hidden" style={{ height: 190 }}>
+        <div className="relative overflow-hidden" style={{ aspectRatio: "16/9" }}>
           {imgSrc && !imgError ? (
-            <motion.img
+            <img
               src={imgSrc} alt={project.title} loading="lazy"
               className="w-full h-full object-cover"
-              animate={{ scale: hovered ? 1.08 : 1 }}
-              transition={{ duration: 0.6, ease: "easeOut" }}
               onError={() => setImgError(true)}
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center"
               style={{ background: "radial-gradient(ellipse at center, rgba(83,31,143,0.08), #0d0d17)" }}>
-              <Sparkles size={36} style={{ color: "rgba(83,31,143,0.2)" }} />
+              <ImageIcon size={36} style={{ color: "rgba(83,31,143,0.2)" }} />
             </div>
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0f]/80 via-transparent to-transparent" />

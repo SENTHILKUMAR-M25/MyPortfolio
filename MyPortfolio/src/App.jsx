@@ -48,7 +48,7 @@ const AppRoutes = () => (
     <Route path="/contact" element={<ContactForm />} />
     <Route path="/project" element={<ProjectListing />} />
     <Route path="/hireme" element={<HireMe />} />
-    <Route path="/projects/:id" element={<ProjectDetail />} />
+    <Route path="/projects/:slug" element={<ProjectDetail />} />
     <Route path="/login" element={<AdminLogin />} />
     <Route
       path="/admin"

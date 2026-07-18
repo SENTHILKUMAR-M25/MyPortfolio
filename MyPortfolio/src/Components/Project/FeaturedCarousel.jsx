@@ -3,21 +3,27 @@ import { motion, AnimatePresence, useMotionValue, useSpring } from "framer-motio
 import { useNavigate } from "react-router-dom";
 import {
   ChevronLeft, ChevronRight, ArrowUpRight,
-  ExternalLink, Github, Layers, Sparkles,
+  ExternalLink, Github, Layers, Sparkles, ImageIcon,
 } from "lucide-react";
 import axios from "axios";
 import localProjects from "./Projectdata";
 
 const BASE_URL = import.meta.env.VITE_API_URL || "https://portfolio-036e.onrender.com";
 
-function resolveImage(img) {
-  if (!img) return null;
-  if (typeof img === "object" && img?.default) img = img.default;
-  if (typeof img === "object" && img?.src) img = img.src;
-  if (typeof img !== "string") return null;
-  if (img.startsWith("http")) return img;
-  if (img.startsWith("/uploads")) return img;
-  return img;
+function getProjectThumbnail(project) {
+  if (!project) return null;
+  if (project.thumbnail?.url) return project.thumbnail.url;
+  if (project.image) {
+    const img = project.image;
+    if (typeof img === "object" && img?.default) return img.default;
+    if (typeof img === "object" && img?.src) return img.src;
+    if (typeof img === "string") {
+      if (img.startsWith("http")) return img;
+      if (img.startsWith("/uploads")) return img;
+      return img;
+    }
+  }
+  return null;
 }
 
 function getShortCategory(cat = "") {
@@ -65,7 +71,7 @@ export default function FeaturedCarousel() {
       .then((res) => {
         const d = res.data;
         setProjects(
-          d?.length && Array.isArray(d) && d.some((p) => p.image)
+          d?.length && Array.isArray(d) && d.some((p) => p.thumbnail?.url || p.image)
             ? d.slice(0, FEATURED_COUNT)
             : localProjects.slice(0, FEATURED_COUNT)
         );
@@ -213,7 +219,7 @@ export default function FeaturedCarousel() {
               const isActive = i === activeIndex;
               return (
                 <CarouselCard
-                  key={project._id || project.id}
+                  key={project.slug || project._id}
                   project={project}
                   isActive={isActive}
                   index={i}
@@ -223,9 +229,9 @@ export default function FeaturedCarousel() {
                   onClick={() => {
                     if (Math.abs(dragDelta.current) > 20) return;
                     if (!isActive) { goTo(i); return; }
-                    navigate(`/projects/${project.id}`);
+                    navigate(`/projects/${project.slug || project._id}`);
                   }}
-                  onDetailsClick={() => navigate(`/projects/${project.id}`)}
+                  onDetailsClick={() => navigate(`/projects/${project.slug || project._id}`)}
                 />
               );
             })}
@@ -296,7 +302,7 @@ function CarouselCard({
 }) {
   const [imgError, setImgError] = useState(false);
   const [hovered, setHovered] = useState(false);
-  const imgSrc = resolveImage(project.image);
+  const imgSrc = getProjectThumbnail(project);
   const cat = getShortCategory(project.category);
   const tags = getTechTags(project);
 
@@ -348,19 +354,17 @@ function CarouselCard({
         }}
       >
         {/* Image */}
-        <div className="relative overflow-hidden" style={{ height: isActive ? 200 : 150 }}>
+        <div className="relative overflow-hidden" style={{ aspectRatio: "16/9" }}>
           {imgSrc && !imgError ? (
-            <motion.img
-              src={imgSrc} alt={project.title}
+            <img
+              src={imgSrc} alt={project.title} loading="lazy"
               className="w-full h-full object-cover"
-              animate={{ scale: hovered && isActive ? 1.08 : 1 }}
-              transition={{ duration: 0.6 }}
               onError={() => setImgError(true)}
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center"
               style={{ background: "radial-gradient(ellipse at center, rgba(83,31,143,0.08), #0d0d17)" }}>
-              <Sparkles size={32} style={{ color: "rgba(83,31,143,0.2)" }} />
+              <ImageIcon size={32} style={{ color: "rgba(83,31,143,0.2)" }} />
             </div>
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0f]/80 via-transparent to-transparent" />

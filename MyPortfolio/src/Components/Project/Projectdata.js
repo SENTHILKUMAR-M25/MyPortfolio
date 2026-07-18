@@ -11,7 +11,7 @@ import lead from "../../assets/projects/lead.png"
 const projects = [
 
 {
-  id: "ai-plant",
+  slug: "ai-plant",
   title: "Agri – Smart Farming AI Platform",
   shortDesc:
     "AI-powered smart agriculture platform with plant disease detection, government schemes, market price tracking, farming tutorials, and farmer marketplace.",
@@ -120,7 +120,7 @@ const projects = [
   github: "https://github.com/SENTHILKUMAR-M25/Agri.git"
 },
 {
-  id: "car-booking",
+  slug: "car-booking",
 
   title: "Car Booking Platform UI",
 
@@ -207,7 +207,7 @@ const projects = [
   github: "https://github.com/SENTHILKUMAR-M25/Car-Booking.git"
 },
 {
-  id: "nri-connect-ui",
+  slug: "nri-connect-ui",
 
   title: "NRI Connect – Property & Home Service Platform UI",
 
@@ -298,7 +298,7 @@ const projects = [
   github: "https://github.com/SENTHILKUMAR-M25/NRI-Connect.git"
 },
 {
-  id: "vr-promotion-experience-platform",
+  slug: "vr-promotion-experience-platform",
 
   title: "VR PromoSphere – Immersive Virtual Reality Promotion Platform",
 
@@ -434,7 +434,7 @@ const projects = [
   github: "https://github.com/SENTHILKUMAR-M25/Sk-NeuraPlay.git"
 },
 {
-  id: "sk-lead-management-system",
+  slug: "sk-lead-management-system",
 
   title: "SK LeadFlow – Smart Lead Management System",
 
@@ -565,7 +565,7 @@ const projects = [
   github: "#"
 },
  {
-  id: "quick-starter",
+  slug: "quick-starter",
   title: "Quick — React + Vite Starter",
   shortDesc:
     "Lightweight React starter template built with Vite for fast frontend development.",
@@ -615,7 +615,7 @@ const projects = [
   github: "https://github.com/SENTHILKUMAR-M25/Quick"
 },
 {
-  id: "real-estate-microsite",
+  slug: "real-estate-microsite",
 
   title: "Real Estate Portfolio & Property Microsite",
 
@@ -704,7 +704,7 @@ const projects = [
   github: "https://github.com/SENTHILKUMAR-M25/microsite"
 },
 {
-  id: "doctor-booking-ui",
+  slug: "doctor-booking-ui",
   
   title: "Doctor Appointment Booking UI",
   
@@ -793,7 +793,7 @@ const projects = [
   github: "https://github.com/SENTHILKUMAR-M25/SK-Medic"
 },
 {
-  id: "sk-store-ui",
+  slug: "sk-store-ui",
 
   title: "SK-Store — E-commerce UI",
 

@@ -8,7 +8,12 @@ const moduleSchema = new mongoose.Schema({
 
 const projectSchema = new mongoose.Schema(
   {
-    id: { type: String, unique: true },
+    slug: {
+      type: String,
+      required: true,
+      unique: true,
+      index: true
+    },
 
     title: String,
     shortDesc: String,
@@ -41,6 +46,12 @@ const projectSchema = new mongoose.Schema(
     futureEnhancements: [String],
 
     image: String,
+
+    thumbnail: {
+      url: { type: String, default: "" },
+      publicId: { type: String, default: "" }
+    },
+
     liveDemo: String,
     github: String
   },
