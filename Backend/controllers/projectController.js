@@ -4,9 +4,7 @@ const { generateSlug, ensureUniqueSlug } = require("../utils/generateSlug");
 
 const toArray = (value) => {
   if (!value) return [];
-  return Array.isArray(value)
-    ? value
-    : value.split(",").map((v) => v.trim());
+  return Array.isArray(value) ? value : value.split(",").map((v) => v.trim());
 };
 
 const buildTechStack = (data) => ({
@@ -30,6 +28,24 @@ const buildArrays = (data) => ({
   futureEnhancements: toArray(data.futureEnhancements),
 });
 
+const pick = (obj, keys) => {
+  const result = {};
+  for (const key of keys) {
+    if (obj && key in obj) result[key] = obj[key];
+  }
+  return result;
+};
+
+const PROJECTION = [
+  "_id", "slug", "title", "shortDesc", "detailedDesc", "category",
+  "thumbnail", "techStack", "roles", "authentication",
+  "uiHighlights", "businessLogicSimulation", "targetUsers",
+  "futureEnhancements", "modules",
+  "liveDemo", "github", "createdAt", "updatedAt",
+];
+
+const sanitize = (project) => pick(project, PROJECTION);
+
 exports.createProject = async (req, res) => {
   try {
     const data = req.body;
@@ -49,120 +65,116 @@ exports.createProject = async (req, res) => {
       thumbnail,
       ...buildArrays(data),
       techStack: buildTechStack(data),
-      image: "",
     });
 
-    res.json(project);
+    res.status(201).json(sanitize(project));
   } catch (err) {
-    console.error("❌ createProject error:", err);
-    res.status(500).json({ error: err.message });
+    console.error("createProject error:", err);
+    res.status(500).json({ error: "Failed to create project" });
   }
 };
 
 exports.updateProject = async (req, res) => {
   try {
     const data = req.body;
-    let existing = await Project.findOne({ slug: req.params.slug });
-
-    if (!existing) {
-      existing = await Project.findById(req.params.slug);
-    }
-
-    if (!existing) {
-      return res.status(404).json({ error: "Project not found" });
-    }
-
-    await migrateProject(existing);
+    const existing = await Project.findOne({ slug: req.params.slug }).select("+thumbnail.publicId");
+    if (!existing) return res.status(404).json({ error: "Project not found" });
 
     const rawSlug = generateSlug(data.title || existing.title);
-    const slug = rawSlug !== existing.slug
-      ? await ensureUniqueSlug(rawSlug, existing.slug)
-      : existing.slug;
+    const slug = rawSlug !== existing.slug ? await ensureUniqueSlug(rawSlug, existing.slug) : existing.slug;
 
     let thumbnail = existing.thumbnail || { url: "", publicId: "" };
 
     if (req.file) {
-      if (thumbnail.publicId) {
-        await deleteFromCloudinary(thumbnail.publicId);
-      }
+      if (thumbnail.publicId) await deleteFromCloudinary(thumbnail.publicId);
       const result = await uploadToCloudinary(req.file.buffer, slug);
       thumbnail = { url: result.secure_url, publicId: result.public_id };
     }
 
     const updateData = {
-      ...data,
+      title: data.title,
+      shortDesc: data.shortDesc,
+      detailedDesc: data.detailedDesc,
+      category: data.category,
       slug,
       thumbnail,
       ...buildArrays(data),
       techStack: buildTechStack(data),
+      liveDemo: data.liveDemo,
+      github: data.github,
     };
 
     const project = await Project.findOneAndUpdate(
       { _id: existing._id },
       updateData,
-      { new: true }
+      { new: true, runValidators: true }
     );
 
-    res.json(project);
-  } catch (err) {
-    console.error("❌ updateProject error:", err);
-    res.status(500).json({ error: err.message });
-  }
-};
+    if (!project) return res.status(404).json({ error: "Project not found after update" });
 
-const migrateProject = async (project) => {
-  if (!project.slug) {
-    const slug = generateSlug(project.title || "project");
-    const uniqueSlug = await ensureUniqueSlug(slug);
-    await Project.findByIdAndUpdate(project._id, { slug: uniqueSlug });
-    project.slug = uniqueSlug;
+    res.json(sanitize(project));
+  } catch (err) {
+    console.error("updateProject error:", err);
+    res.status(500).json({ error: "Failed to update project" });
   }
-  return project;
 };
 
 exports.getProjects = async (req, res) => {
   try {
-    const data = await Project.find();
-    for (const proj of data) {
-      await migrateProject(proj);
+    const projects = await Project.find().sort({ createdAt: -1 }).lean();
+    const migrated = [];
+    for (const proj of projects) {
+      if (!proj.slug) {
+        const slug = generateSlug(proj.title || "project");
+        const uniqueSlug = await ensureUniqueSlug(slug);
+        await Project.findByIdAndUpdate(proj._id, { slug: uniqueSlug });
+        proj.slug = uniqueSlug;
+      }
+      migrated.push(proj);
     }
-    const migrated = await Project.find();
-    res.status(200).json(migrated);
+    res.json(migrated.map(sanitize));
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    console.error("getProjects error:", err);
+    res.status(500).json({ error: "Failed to fetch projects" });
   }
 };
 
 exports.getProjectBySlug = async (req, res) => {
   try {
-    let data = await Project.findOne({ slug: req.params.slug });
-    if (!data) {
-      data = await Project.findById(req.params.slug);
+    let project = await Project.findOne({ slug: req.params.slug }).lean();
+    if (!project) project = await Project.findById(req.params.slug).lean();
+    if (!project) return res.status(404).json({ error: "Project not found" });
+
+    if (!project.slug) {
+      const slug = generateSlug(project.title || "project");
+      const uniqueSlug = await ensureUniqueSlug(slug);
+      await Project.findByIdAndUpdate(project._id, { slug: uniqueSlug });
+      project.slug = uniqueSlug;
     }
-    if (data) await migrateProject(data);
-    res.json(data);
+
+    res.json(sanitize(project));
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error("getProjectBySlug error:", err);
+    res.status(500).json({ error: "Failed to fetch project" });
   }
 };
 
 exports.deleteProject = async (req, res) => {
   try {
-    let project = await Project.findOne({ slug: req.params.slug });
-
+    const project = await Project.findOne({ slug: req.params.slug }).select("+thumbnail.publicId");
     if (!project) {
-      project = await Project.findById(req.params.slug);
+      const byId = await Project.findById(req.params.slug).select("+thumbnail.publicId");
+      if (!byId) return res.status(404).json({ error: "Project not found" });
+      if (byId.thumbnail?.publicId) await deleteFromCloudinary(byId.thumbnail.publicId);
+      await Project.findByIdAndDelete(byId._id);
+      return res.json({ message: "Deleted" });
     }
 
-    if (project) {
-      if (project.thumbnail && project.thumbnail.publicId) {
-        await deleteFromCloudinary(project.thumbnail.publicId);
-      }
-      await Project.findOneAndDelete({ _id: project._id });
-    }
-
+    if (project.thumbnail?.publicId) await deleteFromCloudinary(project.thumbnail.publicId);
+    await Project.findByIdAndDelete(project._id);
     res.json({ message: "Deleted" });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error("deleteProject error:", err);
+    res.status(500).json({ error: "Failed to delete project" });
   }
 };

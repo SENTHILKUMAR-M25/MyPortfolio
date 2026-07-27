@@ -1,4 +1,5 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import axios from "axios";
 import { motion, useInView, useMotionValue, useSpring, AnimatePresence } from "framer-motion";
 import ExperienceEducation from "./Education";
 import resume from "../assets/Resume.pdf";
@@ -7,6 +8,8 @@ import { Download, MapPin, Briefcase, Zap, Play, Pause, Code2, ArrowUpRight } fr
 const PRIMARY = "#531F8F";
 const PRIMARY_DIM = "rgba(83,31,143,0.12)";
 const PRIMARY_BORDER = "rgba(83,31,143,0.25)";
+
+const BASE = import.meta.env.VITE_API_URL || "https://portfolio-036e.onrender.com";
 
 function Counter({ target, suffix = "" }) {
   const ref = useRef(null);
@@ -82,10 +85,15 @@ const fadeUp = (delay = 0) => ({
 });
 
 export default function About() {
+  const [projectCount, setProjectCount] = useState(0);
   const [isPlaying, setIsPlaying] = React.useState(false);
   const utterRef = useRef(null);
 
   useEffect(() => () => window.speechSynthesis?.cancel(), []);
+
+  useEffect(() => {
+    axios.get(`${BASE}/api/projects`).then((r) => setProjectCount(r.data.length)).catch(() => {});
+  }, []);
 
   const togglePlay = () => {
     if (isPlaying) {
@@ -295,7 +303,7 @@ export default function About() {
 
             <div className="grid grid-cols-2 gap-4">
               <StatCard value={1} suffix="+" label="Years Exp" delay={0.05} />
-              <StatCard value={10} suffix="+" label="Projects Built" delay={0.10} />
+              <StatCard value={projectCount} suffix="+" label="Projects Built" delay={0.10} />
               <StatCard value={5} suffix="+" label="Tech Mastered" delay={0.15} />
               <StatCard value={2} suffix="" label="Active Roles" delay={0.20} />
             </div>

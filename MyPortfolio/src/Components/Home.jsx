@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { motion, useSpring } from "framer-motion";
 import OrbitBackground from "./OrbitBackground";
 
+import axios from "axios";
 import { Link } from "react-router-dom";
 import {
   Github,
@@ -13,13 +14,9 @@ import {
   Code2,
 } from "lucide-react";
 
-const techStack = ["React", "Node.js", "TypeScript", "MongoDB", "Tailwind"];
+const BASE = import.meta.env.VITE_API_URL || "https://portfolio-036e.onrender.com";
 
-const stats = [
-  { value: "1+", label: "Years Exp" },
-  { value: "10+", label: "Projects" },
-  { value: "MERN", label: "Stack" },
-];
+const techStack = ["React", "Node.js", "TypeScript", "MongoDB", "Tailwind"];
 
 /* ===================================================
    TYPEWRITER
@@ -68,8 +65,13 @@ function Typewriter() {
    MAIN HERO
 =================================================== */
 export default function PortfolioHero() {
+  const [projectCount, setProjectCount] = useState(0);
   const mouseX = useSpring(0, { stiffness: 50, damping: 25 });
   const mouseY = useSpring(0, { stiffness: 50, damping: 25 });
+
+  useEffect(() => {
+    axios.get(`${BASE}/api/projects`).then((r) => setProjectCount(r.data.length)).catch(() => {});
+  }, []);
 
   const handleMouse = (e) => {
     mouseX.set(e.clientX / window.innerWidth  - 0.5);
@@ -183,7 +185,11 @@ export default function PortfolioHero() {
               transition={{ delay: 0.6, duration: 0.6 }}
               className="hero-stats"
             >
-              {stats.map((stat) => (
+              {[
+  { value: "1+", label: "Years Exp" },
+  { value: `${projectCount}+`, label: "Projects" },
+  { value: "MERN", label: "Stack" },
+].map((stat) => (
                 <div key={stat.label} className="hero-stat">
                   <span className="hero-stat-value">
                     {stat.value.endsWith("+") ? (

@@ -4,14 +4,7 @@ const FOLDER = "portfolio/projects/thumbnails";
 
 const isCloudinaryConfigured = () => {
   const { cloud_name, api_key, api_secret } = cloudinary.config();
-  return (
-    cloud_name &&
-    cloud_name !== "your_cloud_name" &&
-    api_key &&
-    api_key !== "your_api_key" &&
-    api_secret &&
-    api_secret !== "your_api_secret"
-  );
+  return cloud_name && cloud_name !== "your_cloud_name" && api_key && api_key !== "your_api_key" && api_secret && api_secret !== "your_api_secret";
 };
 
 const uploadToCloudinary = async (fileBuffer, publicId) => {
@@ -30,10 +23,26 @@ const uploadToCloudinary = async (fileBuffer, publicId) => {
             width: 800,
             height: 450,
             crop: "fill",
-            quality: "auto",
-            format: "auto",
+            quality: "auto:best",
+            fetch_format: "auto",
           },
         ],
+        eager: [
+          { width: 400, height: 225, crop: "fill", quality: "auto:best", fetch_format: "auto" },
+          { width: 1600, height: 900, crop: "fill", quality: "auto:best", fetch_format: "auto" },
+        ],
+        eager_async: true,
+        responsive_breakpoints: [
+          {
+            create_derived: true,
+            bytes_step: 20000,
+            min_width: 200,
+            max_width: 800,
+            transformation: { quality: "auto:best", fetch_format: "auto", crop: "fill", aspect_ratio: "16:9" },
+          },
+        ],
+        type: "upload",
+        resource_type: "image",
       },
       (error, result) => {
         if (error) return reject(error);
@@ -48,8 +57,7 @@ const uploadToCloudinary = async (fileBuffer, publicId) => {
 };
 
 const deleteFromCloudinary = async (publicId) => {
-  if (!publicId) return;
-  if (!isCloudinaryConfigured()) return;
+  if (!publicId || !isCloudinaryConfigured()) return;
   try {
     await cloudinary.uploader.destroy(publicId);
   } catch (err) {
@@ -57,4 +65,15 @@ const deleteFromCloudinary = async (publicId) => {
   }
 };
 
-module.exports = { uploadToCloudinary, deleteFromCloudinary, isCloudinaryConfigured };
+const getOptimizedUrl = (publicId, width = 800, height = 450) => {
+  return cloudinary.url(publicId, {
+    width,
+    height,
+    crop: "fill",
+    quality: "auto:best",
+    fetch_format: "auto",
+    secure: true,
+  });
+};
+
+module.exports = { uploadToCloudinary, deleteFromCloudinary, isCloudinaryConfigured, getOptimizedUrl };
