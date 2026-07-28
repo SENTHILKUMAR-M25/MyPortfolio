@@ -70,12 +70,12 @@ function SoundWave() {
 }
 
 const techStack = [
-  "React.js", "Next.js", "TypeScript", "Tailwind CSS",
-  "Node.js", "Express.js", "MongoDB", "Framer Motion",
-  "Firebase", "Redux Toolkit", "REST APIs", "Git & GitHub",
+  "React.js", "JavaScript (ES6+)", "TypeScript", "Tailwind CSS",
+  "Node.js", "Express.js", "MongoDB", "MySQL",
+  "REST APIs", "JWT Auth", "Git & GitHub", "Vercel / Render",
 ];
 
-const BIO_TEXT = `I'm a passionate Frontend Developer and UI UX Enthusiast obsessed with building high performance design centric web systems. Specializing in the React ecosystem, I architect low latency interactions and scalable frontends. Currently working at Yaaraa Technologies as a UI Developer and Product Designer.`;
+const BIO_TEXT = `I'm Senthil Kumar, a passionate MERN Stack Developer with 1.5+ years of professional experience building scalable, secure, and user-focused web applications. I specialize in modern full-stack solutions using React.js, Node.js, Express.js, MongoDB, and MySQL, with a strong focus on clean architecture and high-performance systems.`;
 
 const fadeUp = (delay = 0) => ({
   initial: { opacity: 0, y: 32 },
@@ -152,9 +152,9 @@ export default function About() {
           </motion.h2>
 
           <motion.p {...fadeUp(0.2)} className="text-lg text-zinc-400 leading-relaxed max-w-2xl mb-12">
-            A <span className="text-white font-semibold">Frontend Developer & UI/UX Enthusiast</span>{" "}
-            crafting high-performance, design-centric digital experiences with{" "}
-            <span className="font-semibold" style={{ color: "#a78bfa" }}>React & modern web technologies</span>.
+            A <span className="text-white font-semibold">MERN Stack Developer</span>{" "}
+            crafting scalable full-stack applications with{" "}
+            <span className="font-semibold" style={{ color: "#a78bfa" }}>React, Node.js, MongoDB & modern web technologies</span>.
           </motion.p>
 
           <motion.div {...fadeUp(0.3)} className="flex items-center justify-center gap-3 flex-wrap">
@@ -189,7 +189,7 @@ export default function About() {
 
             {[
               { icon: MapPin, text: "India, Remote", color: "#a78bfa" },
-              { icon: Briefcase, text: "Yaaraa Technologies", color: "#c084fc" },
+              { icon: Briefcase, text: "Full Stack Developer", color: "#c084fc" },
               { icon: Zap, text: "Open to Opportunities", color: "#4ade80", pulse: true },
             ].map(({ icon: Icon, text, color, pulse }) => (
               <div key={text}
@@ -214,9 +214,9 @@ export default function About() {
             className="space-y-12">
             <div className="space-y-6">
               {[
-                <>I'm a passionate <span className="text-white font-semibold">Frontend Developer & UI/UX Enthusiast</span> obsessed with building high-performance, design-centric web systems. I engineer seamless digital experiences that blend aesthetics with functionality.</>,
-                <>Specializing in the <span className="font-semibold" style={{ color: "#a78bfa" }}>React ecosystem</span>, I architect low-latency interactions and scalable frontends. I don't just build apps — I craft the digital core of modern user experiences with pixel-perfect precision.</>,
-                <>Currently working at <span className="text-white font-semibold">Yaaraa Technologies</span> as a UI Developer & Product Designer, driving motion-driven interfaces and modular design architecture.</>,
+                <>I'm <span className="text-white font-semibold">Senthil Kumar</span>, a passionate <span className="text-white font-semibold">MERN Stack Developer</span> with <span className="text-white font-semibold">1.5+ years</span> of professional experience building scalable, secure, and user-focused web applications. I specialize in modern full-stack solutions using React.js, Node.js, Express.js, MongoDB, and MySQL, with a strong focus on clean architecture, responsive UI, and high-performance backend systems.</>,
+                <>Throughout my career, I've delivered <span className="text-white font-semibold">5+ production-ready applications</span> and developed <span className="text-white font-semibold">25+ RESTful APIs</span>, implementing features such as JWT authentication, Role-Based Access Control (RBAC), real-time data management, and responsive interfaces. I transform complex business requirements into intuitive digital experiences that are fast, secure, and reliable.</>,
+                <>I have hands-on experience working in <span className="text-white font-semibold">Agile development environments</span>, collaborating with designers, backend engineers, and QA teams while taking ownership of features from planning to deployment. I deploy applications using <span className="font-semibold" style={{ color: "#a78bfa" }}>Vercel & Render</span>, and constantly explore new technologies to build impactful software that solves real-world problems.</>,
               ].map((text, i) => (
                 <motion.p key={i} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }} transition={{ delay: i * 0.1, duration: 0.6 }}
@@ -248,7 +248,7 @@ export default function About() {
                 filter: "drop-shadow(0 0 20px rgba(83,31,143,0.4))",
                 lineHeight: 1.2, display: "block",
               }}>Senthil Kumar</span>
-              <span className="text-[9px] text-zinc-600 uppercase font-mono tracking-[0.4em] mt-2 block">Lead Frontend Engineer</span>
+              <span className="text-[9px] text-zinc-600 uppercase font-mono tracking-[0.4em] mt-2 block">MERN Stack Developer</span>
             </motion.div>
           </motion.div>
 

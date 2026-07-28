@@ -17,35 +17,9 @@ router.post("/", async (req, res) => {
       });
     }
 
-    const contact = await Contact.create({ name, email, message });
+const contact = await Contact.create({ name, email, message });
 
-    const transporter = nodemailer.createTransport({
-      host: "smtp.gmail.com",
-      port: 465,
-      secure: true,
-      auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS.replace(/\s/g, ""),
-      },
-      tls:{ rejectUnauthorized: false }
-    });
-
-    const mailOptions = {
-      from: `"Portfolio Contact" <${process.env.EMAIL_USER}>`,
-      to: process.env.EMAIL_USER,
-      replyTo: email,
-      subject: `📩 New Message from ${name}`,
-      html: `
-        <div>
-          <h2>New Contact Request</h2>
-          <p><b>Name:</b> ${name}</p>
-          <p><b>Email:</b> ${email}</p>
-          <p><b>Message:</b> ${message}</p>
-        </div>
-      `,
-    };
-
-    await transporter.sendMail(mailOptions);
+    sendContactEmail({ name, email, message });
 
     res.status(200).json({
       success: true,
@@ -59,6 +33,37 @@ router.post("/", async (req, res) => {
   }
 });
 
+async function sendContactEmail({ name, email, message }) {
+  try {
+    const transporter = nodemailer.createTransport({
+      host: "smtp.gmail.com",
+      port: 587,
+      secure: false,
+      auth: {
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS.replace(/\s/g, ""),
+      },
+      tls: { rejectUnauthorized: false },
+    });
+
+    await transporter.sendMail({
+      from: `"Portfolio Contact" <${process.env.EMAIL_USER}>`,
+      to: process.env.EMAIL_USER,
+      replyTo: email,
+      subject: `New Message from ${name}`,
+      html: `
+        <div>
+          <h2>New Contact Request</h2>
+          <p><b>Name:</b> ${name}</p>
+          <p><b>Email:</b> ${email}</p>
+          <p><b>Message:</b> ${message}</p>
+        </div>
+      `,
+    });
+  } catch (err) {
+    console.error("CONTACT EMAIL FAILED (non-blocking):", err.message);
+  }
+}
 
 // 📥 GET ALL CONTACTS (NEW API)
 router.get("/", async (req, res) => {

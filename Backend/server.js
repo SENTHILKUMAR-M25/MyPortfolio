@@ -50,6 +50,7 @@ app.use("/uploads", express.static(path.join(__dirname, "uploads"), {
 app.use("/api/projects", require("./routes/projectRoutes"));
 app.use("/api/category", require("./routes/categoryRoutes"));
 app.use("/api/contact", require("./routes/contactRoutes"));
+app.use("/api/hire", require("./routes/hireRoutes"));
 
 app.get("/", (req, res) => {
   res.status(200).json({ status: "ok", message: "Backend is running" });
